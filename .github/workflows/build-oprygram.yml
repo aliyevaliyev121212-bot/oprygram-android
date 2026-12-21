@@ -1,0 +1,156 @@
+name: Build OpryGram APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      arm64_only:
+        description: "Собрать только arm64-v8a (быстрее и меньше APK, подходит для современных телефонов)"
+        required: false
+        default: true
+        type: boolean
+      publish_release:
+        description: "Опубликовать APK в GitHub Releases"
+        required: false
+        default: true
+        type: boolean
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/build-oprygram.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Free runner disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/25.* /usr/local/lib/android/sdk/ndk/26.* /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost 2>/dev/null || true
+          df -h
+
+      - name: Checkout OpryGram config repo
+        uses: actions/checkout@v4
+        with:
+          path: config
+
+      - name: Fetch OwpenGram Android source (Telegram v13.2.1 fork, GPL-2.0)
+        run: |
+          git clone --depth 1 --recurse-submodules --shallow-submodules \
+            https://github.com/owpengram/owpengram-android-client.git src
+          echo "UPSTREAM_SHA=$(git -C src rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+      - name: Rebrand source to OpryGram
+        env:
+          OPRYGRAM_APP_NAME: "OpryGram"
+          OPRYGRAM_PACKAGE: "com.oprygram.messenger"
+          OPRYGRAM_REPO: "${{ github.repository }}"
+          OPRYGRAM_SERVER_REPO: "https://github.com/aliyevaliyev121212-bot/owpengram-server"
+          OPRYGRAM_BUILD: "${{ github.run_number }}"
+          OPRYGRAM_ARM64_ONLY: "${{ inputs.arm64_only != false && 'true' || 'false' }}"
+          TG_API_ID: "${{ secrets.TG_API_ID }}"
+          TG_API_HASH: "${{ secrets.TG_API_HASH }}"
+          DEFAULT_SERVER_HOST: "${{ vars.DEFAULT_SERVER_HOST }}"
+          DEFAULT_SERVER_PORT: "${{ vars.DEFAULT_SERVER_PORT }}"
+        run: python3 config/scripts/rebrand_oprygram.py src
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK, NDK 27.2.12479018 & CMake 3.22.1
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Restore or generate signing keystore
+        env:
+          KS_B64: "${{ secrets.OPRYGRAM_KEYSTORE_BASE64 }}"
+          KS_PASS: "${{ secrets.OPRYGRAM_KEYSTORE_PASSWORD }}"
+          KEY_ALIAS: "${{ secrets.OPRYGRAM_KEY_ALIAS }}"
+          KEY_PASS: "${{ secrets.OPRYGRAM_KEY_PASSWORD }}"
+        run: |
+          KS_PATH="src/TMessagesProj/config/release.keystore"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$KS_PATH"
+            {
+              echo "RELEASE_STORE_PASSWORD=${KS_PASS:-android}"
+              echo "RELEASE_KEY_ALIAS=${KEY_ALIAS:-androidkey}"
+              echo "RELEASE_KEY_PASSWORD=${KEY_PASS:-android}"
+            } >> src/gradle.properties
+            echo "Using permanent OPRYGRAM_KEYSTORE_BASE64 secret."
+          else
+            echo "::warning::OPRYGRAM_KEYSTORE_BASE64 not set — generating temporary CI keystore. Future builds will require uninstalling before upgrading."
+            keytool -genkeypair -v \
+              -keystore "$KS_PATH" \
+              -storepass android \
+              -alias androidkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=OpryGram, O=OpryGram, C=US"
+          fi
+
+      - name: Build OpryGram standalone APK
+        working-directory: src
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle :TMessagesProj_AppStandalone:assembleAfatStandalone \
+            --no-daemon \
+            --stacktrace \
+            -Pandroid.builder.sdkDownload=true
+
+      - name: Collect and inspect APK
+        run: |
+          mkdir -p dist
+          APK_SRC=$(find src/TMessagesProj_AppStandalone/build/outputs/apk -name "*.apk" | head -n 1)
+          [ -n "$APK_SRC" ] || { echo "::error::No APK produced!"; exit 1; }
+          cp "$APK_SRC" dist/OpryGram.apk
+          ls -lh dist/OpryGram.apk
+          sha256sum dist/OpryGram.apk | tee dist/OpryGram.apk.sha256
+          echo "APK_SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $(stat -c%s dist/OpryGram.apk)/1048576}")" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpryGram-apk-${{ github.run_number }}
+          path: |
+            dist/OpryGram.apk
+            dist/OpryGram.apk.sha256
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: inputs.publish_release != false
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          TAG="O${{ github.run_number }}"
+          NOTES=$(cat <<EOF
+          **OpryGram Android — сборка ${TAG}**
+          - База: \`owpengram/owpengram-android-client\` (\`${UPSTREAM_SHA}\`, Telegram v13.2.1, GPL-2.0)
+          - Размер APK: \`${APK_SIZE_MB} MiB\`
+          - Пакет: \`com.oprygram.messenger\`
+          - Сервер: мульти-сервер (можно добавить свой \`owpengram-server\` через \`host:port\`)
+          EOF
+          )
+          gh release create "$TAG" dist/OpryGram.apk dist/OpryGram.apk.sha256 \
+            --title "OpryGram ${TAG}" \
+            --notes "$NOTES" \
+            --latest
