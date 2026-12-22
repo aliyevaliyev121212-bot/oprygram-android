@@ -157,6 +157,7 @@ jobs:
           EOF
           )
           gh release create "$TAG" dist/FocusGram.apk dist/FocusGram.apk.sha256 \
+            -R "${{ github.repository }}" \
             --title "FocusGram ${TAG}" \
             --notes "$NOTES" \
             --latest

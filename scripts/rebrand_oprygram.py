@@ -44,9 +44,12 @@ def patch_file(path: Path, fn) -> bool:
 def make_round_icon(img):
     from PIL import Image, ImageDraw
     sq = img.convert("RGBA")
-    mask = Image.new("L", sq.size, 0)
-    draw = ImageDraw.Draw(mask)
-    draw.ellipse((0, 0, sq.size[0] - 1, sq.size[1] - 1), fill=255)
+    scale = 4
+    big = (sq.size[0] * scale, sq.size[1] * scale)
+    mask_big = Image.new("L", big, 0)
+    draw = ImageDraw.Draw(mask_big)
+    draw.ellipse((0, 0, big[0] - 1, big[1] - 1), fill=255)
+    mask = mask_big.resize(sq.size, Image.Resampling.LANCZOS)
     out = Image.new("RGBA", sq.size, (0, 0, 0, 0))
     out.paste(sq, (0, 0), mask)
     return out
@@ -55,7 +58,7 @@ def make_round_icon(img):
 def make_adaptive_foreground(src_img, size: int):
     from PIL import Image
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    inner = max(1, int(round(size * 0.68)))
+    inner = max(1, int(round(size * 0.72)))
     resized = src_img.convert("RGBA").resize((inner, inner), Image.Resampling.LANCZOS)
     offset = (size - inner) // 2
     canvas.paste(resized, (offset, offset), resized)
@@ -83,6 +86,7 @@ def replace_icons(root: Path, icon_file: Path) -> None:
     left = (w - side) // 2
     top = (h - side) // 2
     square = base.crop((left, top, left + side, top + side))
+    circle = make_round_icon(square)
 
     legacy_sizes = {
         "mdpi": 48,
@@ -104,19 +108,18 @@ def replace_icons(root: Path, icon_file: Path) -> None:
 
     replaced = 0
 
-    # Play Store & intro/server logo
+    # Play Store & intro/server logo (circular)
     for target, sz in (
         (root / "TMessagesProj" / "src" / "main" / "ic_launcher-playstore.png", 512),
         (res_main / "drawable-nodpi" / "server_owpengram.png", 512),
     ):
-        save_image(square.resize((sz, sz), Image.Resampling.LANCZOS), target)
+        save_image(circle.resize((sz, sz), Image.Resampling.LANCZOS), target)
         replaced += 1
 
-    # Density-specific launcher, round, drawer, and foreground icons
+    # Density-specific launcher, round, drawer, and foreground icons (all circular)
     for density, sz in legacy_sizes.items():
-        sq_d = square.resize((sz, sz), Image.Resampling.LANCZOS)
-        rd_d = make_round_icon(sq_d)
-        fg_d = make_adaptive_foreground(square, adaptive_sizes[density])
+        rd_d = circle.resize((sz, sz), Image.Resampling.LANCZOS)
+        fg_d = make_adaptive_foreground(circle, adaptive_sizes[density])
         bg_d = Image.new("RGBA", (adaptive_sizes[density], adaptive_sizes[density]), BG_RGBA)
 
         for res_dir in (res_main, res_sa):
@@ -132,7 +135,7 @@ def replace_icons(root: Path, icon_file: Path) -> None:
                 ):
                     p = mm / fname
                     if p.exists():
-                        save_image(sq_d, p)
+                        save_image(rd_d, p)
                         replaced += 1
                 for fname in (
                     "ic_launcher_round.webp", "ic_launcher_round.png",
@@ -162,7 +165,7 @@ def replace_icons(root: Path, icon_file: Path) -> None:
 
         dr = res_main / f"drawable-{density}" / "ic_launcher_dr.webp"
         if dr.exists():
-            save_image(sq_d, dr)
+            save_image(rd_d, dr)
             replaced += 1
 
     # Adaptive icon backgrounds -> solid #060E1B matching FocusGram icon
