@@ -1,4 +1,4 @@
-name: Build OpryGram APK
+name: Build FocusGram APK
 
 on:
   workflow_dispatch:
@@ -16,6 +16,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "assets/**"
       - "scripts/**"
       - ".github/workflows/build-oprygram.yml"
 
@@ -33,7 +34,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/25.* /usr/local/lib/android/sdk/ndk/26.* /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost 2>/dev/null || true
           df -h
 
-      - name: Checkout OpryGram config repo
+      - name: Checkout FocusGram config repo
         uses: actions/checkout@v4
         with:
           path: config
@@ -44,14 +45,19 @@ jobs:
             https://github.com/owpengram/owpengram-android-client.git src
           echo "UPSTREAM_SHA=$(git -C src rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
-      - name: Rebrand source to OpryGram
+      - name: Install Pillow for icon generation
+        run: python3 -m pip install --quiet pillow
+
+      - name: Rebrand source to FocusGram
         env:
-          OPRYGRAM_APP_NAME: "OpryGram"
-          OPRYGRAM_PACKAGE: "com.oprygram.messenger"
+          OPRYGRAM_APP_NAME: "FocusGram"
+          OPRYGRAM_APP_HANDLE: "FocusGram"
+          OPRYGRAM_PACKAGE: "com.focusgram.messenger"
           OPRYGRAM_REPO: "${{ github.repository }}"
-          OPRYGRAM_SERVER_REPO: "https://github.com/aliyevaliyev121212-bot/owpengram-server"
+          OPRYGRAM_SERVER_REPO: "https://github.com/aliyevaliyev121212-bot/oprygram-server"
           OPRYGRAM_BUILD: "${{ github.run_number }}"
           OPRYGRAM_ARM64_ONLY: "${{ github.event_name == 'workflow_dispatch' && inputs.arm64_only == false && 'false' || 'true' }}"
+          OPRYGRAM_ICON: "config/assets/focusgram-icon.jpg"
           TG_API_ID: "${{ secrets.TG_API_ID }}"
           TG_API_HASH: "${{ secrets.TG_API_HASH }}"
           DEFAULT_SERVER_HOST: "${{ vars.DEFAULT_SERVER_HOST }}"
@@ -105,10 +111,10 @@ jobs:
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -dname "CN=OpryGram, O=OpryGram, C=US"
+              -dname "CN=FocusGram, O=FocusGram, C=US"
           fi
 
-      - name: Build OpryGram standalone APK
+      - name: Build FocusGram standalone APK
         working-directory: src
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
@@ -122,18 +128,18 @@ jobs:
           mkdir -p dist
           APK_SRC=$(find src/TMessagesProj_AppStandalone/build/outputs/apk -name "*.apk" | head -n 1)
           [ -n "$APK_SRC" ] || { echo "::error::No APK produced!"; exit 1; }
-          cp "$APK_SRC" dist/OpryGram.apk
-          ls -lh dist/OpryGram.apk
-          sha256sum dist/OpryGram.apk | tee dist/OpryGram.apk.sha256
-          echo "APK_SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $(stat -c%s dist/OpryGram.apk)/1048576}")" >> "$GITHUB_ENV"
+          cp "$APK_SRC" dist/FocusGram.apk
+          ls -lh dist/FocusGram.apk
+          sha256sum dist/FocusGram.apk | tee dist/FocusGram.apk.sha256
+          echo "APK_SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $(stat -c%s dist/FocusGram.apk)/1048576}")" >> "$GITHUB_ENV"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OpryGram-apk-${{ github.run_number }}
+          name: FocusGram-apk-${{ github.run_number }}
           path: |
-            dist/OpryGram.apk
-            dist/OpryGram.apk.sha256
+            dist/FocusGram.apk
+            dist/FocusGram.apk.sha256
           retention-days: 30
 
       - name: Publish GitHub Release
@@ -143,14 +149,14 @@ jobs:
         run: |
           TAG="O${{ github.run_number }}"
           NOTES=$(cat <<EOF
-          **OpryGram Android — сборка ${TAG}**
+          **FocusGram Android (@FocusGram) — сборка ${TAG}**
           - База: \`owpengram/owpengram-android-client\` (\`${UPSTREAM_SHA}\`, Telegram v13.2.1, GPL-2.0)
           - Размер APK: \`${APK_SIZE_MB} MiB\`
-          - Пакет: \`com.oprygram.messenger\`
-          - Сервер: мульти-сервер (можно добавить свой \`owpengram-server\` через \`host:port\`)
+          - Пакет: \`com.focusgram.messenger\`
+          - Сервер: мульти-сервер (можно добавить свой \`FocusGram\` сервер через \`host:port\`)
           EOF
           )
-          gh release create "$TAG" dist/OpryGram.apk dist/OpryGram.apk.sha256 \
-            --title "OpryGram ${TAG}" \
+          gh release create "$TAG" dist/FocusGram.apk dist/FocusGram.apk.sha256 \
+            --title "FocusGram ${TAG}" \
             --notes "$NOTES" \
             --latest
