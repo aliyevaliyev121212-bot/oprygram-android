@@ -393,6 +393,123 @@ def remove_telegram_and_enforce_damongram(root: Path) -> None:
                 print(f"[OK] DamonGram folder/brand string: {rel}")
 
 
+
+def apply_vampire_wallpaper(root: Path) -> None:
+    """Replace the built-in chat wallpaper pattern with a gothic Vampire Diaries motif."""
+    parts = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<!-- DamonGram "The Vampire Diaries" gothic blood wallpaper pattern -->',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2960" viewBox="0 0 1440 2960">',
+    ]
+    # Gothic pointed arches in three columns
+    for cx in (240, 720, 1200):
+        for row in range(0, 2960, 420):
+            y = row
+            parts.append(
+                f'<path d="M{cx-180} {y+420} L{cx-180} {y+150} '
+                f'Q{cx-180} {y+60} {cx} {y} Q{cx+180} {y+60} {cx+180} {y+150} '
+                f'L{cx+180} {y+420}" fill="none" stroke="#000000" stroke-width="3" opacity="0.55"/>'
+            )
+            parts.append(
+                f'<path d="M{cx-150} {y+420} L{cx-150} {y+165} '
+                f'Q{cx-150} {y+90} {cx} {y+42} Q{cx+150} {y+90} {cx+150} {y+165} '
+                f'L{cx+150} {y+420}" fill="none" stroke="#000000" stroke-width="2" opacity="0.35"/>'
+            )
+            # Gothic rose window circle at the apex
+            parts.append(
+                f'<circle cx="{cx}" cy="{y+150}" r="34" fill="none" stroke="#000000" stroke-width="3" opacity="0.7"/>'
+            )
+            parts.append(
+                f'<circle cx="{cx}" cy="{y+150}" r="12" fill="#000000" opacity="0.65"/>'
+            )
+            # Blood drop hanging from the arch
+            parts.append(
+                f'<path d="M{cx} {y+208} C{cx-13} {y+230} {cx-16} {y+245} {cx} {y+252} '
+                f'C{cx+16} {y+245} {cx+13} {y+230} {cx} {y+208} Z" fill="#000000" opacity="0.75"/>'
+            )
+            # Small gothic cross below the rose
+            parts.append(
+                f'<path d="M{cx} {y+290} L{cx} {y+344} M{cx-16} {y+310} L{cx+16} {y+310}" '
+                f'fill="none" stroke="#000000" stroke-width="4" opacity="0.5"/>'
+            )
+    # Bat silhouettes scattered between arches
+    bat = "M0 0 C8 -10 18 -12 26 -4 C34 -12 44 -10 52 0 C44 -2 38 2 34 8 C30 2 22 2 18 8 C14 2 8 -2 0 0 Z"
+    for bx, by, scale in (
+        (120, 210, 1.1), (960, 340, 0.9), (480, 630, 1.2), (1320, 840, 0.8),
+        (300, 1050, 1.0), (1140, 1260, 1.1), (600, 1470, 0.85), (60, 1680, 1.0),
+        (840, 1890, 1.15), (1260, 2100, 0.9), (420, 2310, 1.0), (1020, 2520, 1.1),
+        (180, 2730, 0.85), (720, 2850, 1.0),
+    ):
+        parts.append(
+            f'<g transform="translate({bx},{by}) scale({scale})" opacity="0.6">'
+            f'<path d="{bat}" fill="#000000"/></g>'
+        )
+    # Crimson thorn vines along the edges
+    for side, x in (("left", 24), ("right", 1416)):
+        for y in range(60, 2960, 240):
+            d = -1 if side == "left" else 1
+            parts.append(
+                f'<path d="M{x} {y} Q{x+40*d} {y+60} {x} {y+120} '
+                f'Q{x-25*d} {y+180} {x} {y+240}" fill="none" stroke="#000000" stroke-width="3" opacity="0.45"/>'
+            )
+            parts.append(
+                f'<path d="M{x+20*d} {y+45} L{x+52*d} {y+32} L{x+30*d} {y+68} Z" fill="#000000" opacity="0.55"/>'
+            )
+    parts.append('</svg>')
+    pattern = root / "TMessagesProj/src/main/res/raw/owpg_grid_pattern.svg"
+    if pattern.is_file():
+        pattern.write_text("\n".join(parts) + "\n", encoding="utf-8")
+        print("[OK] Gothic Vampire Diaries chat wallpaper pattern installed")
+    else:
+        print("[SKIP] Wallpaper pattern SVG not found")
+
+    theme_java = root / "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java"
+    if theme_java.is_file():
+        text = theme_java.read_text(encoding="utf-8")
+        text = text.replace(
+            "public static final int[] OWPENGRAM_DEFAULT_DAY_COLORS = {0xffa9cdfa, 0xffcfe3ff, 0xffe8f1ff, 0xff8fbaf5};",
+            "public static final int[] OWPENGRAM_DEFAULT_DAY_COLORS = {0xff6b0e21, 0xffb8142e, 0xffd91638, 0xff8c142d};",
+        )
+        text = text.replace(
+            "public static final int[] OWPENGRAM_DEFAULT_NIGHT_COLORS = {0xff1e40af, 0xff2563eb, 0xff7db4ff, 0xff5b9dff};",
+            "public static final int[] OWPENGRAM_DEFAULT_NIGHT_COLORS = {0xff6b0e21, 0xffd91638, 0xffe5193b, 0xff8c142d};",
+        )
+        text = text.replace("public static final int OWPENGRAM_DEFAULT_NIGHT_INTENSITY = -55;",
+                            "public static final int OWPENGRAM_DEFAULT_NIGHT_INTENSITY = -38;")
+        theme_java.write_text(text, encoding="utf-8")
+        print("[OK] Wallpaper tint palette switched to DamonGram blood-red")
+
+    # Dark crimson duotone for menu illustration drawables so every screen matches the theme
+    try:
+        from PIL import Image
+        res_dirs = [
+            root / "TMessagesProj_AppStandalone/src/main/res",
+            root / "TMessagesProj/src/main/res",
+        ]
+        targets = (
+            "menu_feature_gift.png", "menu_feature_sms.png", "menu_premium_main.png",
+            "menu_sms_history.png", "permissions_sms.png", "large_sms_code.png",
+        )
+        tinted = 0
+        for rd in res_dirs:
+            for png in sorted(rd.glob("drawable*/" + "*")):
+                if png.name not in targets or png.suffix.lower() != ".png":
+                    continue
+                img = Image.open(png).convert("RGBA")
+                r, g, b, a = img.split()
+                # Map red channel intensity to a burgundy -> scarlet gradient
+                red = r.point(lambda v: min(255, int(70 + v * 0.72)))
+                green = r.point(lambda v: int(6 + v * 0.20))
+                blue = r.point(lambda v: int(14 + v * 0.24))
+                out = Image.merge("RGBA", (red, green, blue, a))
+                out.save(png)
+                tinted += 1
+        if tinted:
+            print(f"[OK] Blood-red duotone applied to {tinted} menu illustrations")
+    except Exception as exc:
+        print(f"[WARN] Illustration duotone skipped: {exc}")
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: rebrand_oprygram.py <source_dir>", file=sys.stderr)
@@ -526,6 +643,7 @@ def main() -> int:
     # 9. DamonGram vampire blood theme + no-Telegram public server
     apply_damongram_theme(root)
     remove_telegram_and_enforce_damongram(root)
+    apply_vampire_wallpaper(root)
 
     print(f"[DONE] DamonGram rebrand complete: app={APP_NAME}, handle=@{APP_HANDLE}, package={APP_PACKAGE}, arm64_only={ARM64_ONLY}, build={BUILD_NUM}")
     return 0
