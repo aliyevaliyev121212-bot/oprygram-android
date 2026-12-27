@@ -82,8 +82,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.13"
 
       - name: Restore or generate signing keystore
         env:
@@ -118,7 +116,8 @@ jobs:
         working-directory: src
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle :TMessagesProj_AppStandalone:assembleAfatStandalone \
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone \
             --no-daemon \
             --stacktrace \
             -Pandroid.builder.sdkDownload=true
