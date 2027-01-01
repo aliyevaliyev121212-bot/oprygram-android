@@ -816,8 +816,8 @@ public final class DamonProfileConfig {
     public static void applyDamonTheme(String internalKey) {
         Theme.ThemeInfo info = Theme.getTheme(internalKey);
         if (info == null) return;
-        Theme.applyTheme(info, false, false, false);
-        Theme.saveCurrentTheme(info, false, false, false);
+        Theme.applyTheme(info);
+        Theme.saveCurrentTheme(info, true, false, false);
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme);
     }
 
