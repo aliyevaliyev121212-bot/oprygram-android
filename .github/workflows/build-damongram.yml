@@ -164,7 +164,6 @@ jobs:
           echo "RELEASE_URL=https://github.com/${{ github.repository }}/releases/download/${TAG}/DamonGram.apk" >> "$GITHUB_ENV"
 
       - name: Upload APK to DamonGram server (optional)
-        if: vars.DAMONGRAM_SERVER_URL != ''
         env:
           CI_TOKEN: "${{ secrets.DAMONGRAM_CI_TOKEN }}"
           SERVER_URL: "${{ vars.DAMONGRAM_SERVER_URL }}"
@@ -174,10 +173,15 @@ jobs:
             exit 0
           fi
           CERT=$( "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/DamonGram.apk | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //' | tr -d ' :' | tr 'A-F' 'a-f' )
+          BASE_URL="${SERVER_URL:-https://oprygram-server.onrender.com}"
+          BASE_URL="${BASE_URL%/}"
+          VER_CODE=$((100 + ${{ github.run_number }}))
+          curl -fsS --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "$BASE_URL/health" >/dev/null
           curl -sS --fail-with-body --retry 3 --max-time 900 \
             -H "X-CI-Token: $CI_TOKEN" \
             -F "apk=@dist/DamonGram.apk" \
-            -F "versionName=DamonGram D${{ github.run_number }}" \
-            -F "versionCode=${{ github.run_number }}" \
+            -F "versionName=0.2.${{ github.run_number }}" \
+            -F "versionCode=$VER_CODE" \
             -F "certSha256=$CERT" \
-            "${SERVER_URL:-https://damongram.onrender.com}/api/ci/releases"
+            -F "notes=DamonGram D${{ github.run_number }} (OwpenGram, 3 themes, 3D avatar orbit)" \
+            "$BASE_URL/api/ci/releases"

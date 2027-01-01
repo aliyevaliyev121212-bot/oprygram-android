@@ -576,12 +576,28 @@ def remove_telegram_and_enforce_damongram(root: Path) -> None:
 
 
 def apply_vampire_wallpaper(root: Path) -> None:
-    """Replace the built-in chat wallpaper pattern with a gothic Vampire Diaries motif."""
+    """Replace the built-in chat wallpaper pattern with an ornate gothic Vampire Diaries motif."""
     parts = [
         '<?xml version="1.0" encoding="utf-8"?>',
-        '<!-- DamonGram "The Vampire Diaries" gothic blood wallpaper pattern -->',
+        '<!-- DamonGram "The Vampire Diaries" ornate gothic blood wallpaper pattern -->',
         '<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2960" viewBox="0 0 1440 2960">',
     ]
+    # Delicate filigree diamond lattice background
+    for gx in range(0, 1441, 240):
+        for gy in range(0, 2961, 240):
+            parts.append(
+                f'<path d="M{gx} {gy+120} L{gx+120} {gy} L{gx+240} {gy+120} L{gx+120} {gy+240} Z" '
+                f'fill="none" stroke="#000000" stroke-width="1.5" opacity="0.22"/>'
+            )
+            parts.append(
+                f'<circle cx="{gx+120}" cy="{gy+120}" r="18" fill="none" stroke="#000000" stroke-width="1.5" opacity="0.25"/>'
+            )
+            # 4-point vampire star inside each diamond
+            parts.append(
+                f'<path d="M{gx+120} {gy+92} L{gx+128} {gy+112} L{gx+148} {gy+120} L{gx+128} {gy+128} '
+                f'L{gx+120} {gy+148} L{gx+112} {gy+128} L{gx+92} {gy+120} L{gx+112} {gy+112} Z" '
+                f'fill="#000000" opacity="0.32"/>'
+            )
     # Gothic pointed arches in three columns
     for cx in (240, 720, 1200):
         for row in range(0, 2960, 420):
@@ -596,22 +612,28 @@ def apply_vampire_wallpaper(root: Path) -> None:
                 f'Q{cx-150} {y+90} {cx} {y+42} Q{cx+150} {y+90} {cx+150} {y+165} '
                 f'L{cx+150} {y+420}" fill="none" stroke="#000000" stroke-width="2" opacity="0.35"/>'
             )
-            # Gothic rose window circle at the apex
+            # Gothic rose window circle + petals at the apex
             parts.append(
-                f'<circle cx="{cx}" cy="{y+150}" r="34" fill="none" stroke="#000000" stroke-width="3" opacity="0.7"/>'
+                f'<circle cx="{cx}" cy="{y+150}" r="36" fill="none" stroke="#000000" stroke-width="3" opacity="0.7"/>'
             )
             parts.append(
-                f'<circle cx="{cx}" cy="{y+150}" r="12" fill="#000000" opacity="0.65"/>'
+                f'<circle cx="{cx}" cy="{y+150}" r="22" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="6 6" opacity="0.55"/>'
+            )
+            parts.append(
+                f'<circle cx="{cx}" cy="{y+150}" r="11" fill="#000000" opacity="0.65"/>'
             )
             # Blood drop hanging from the arch
             parts.append(
                 f'<path d="M{cx} {y+208} C{cx-13} {y+230} {cx-16} {y+245} {cx} {y+252} '
                 f'C{cx+16} {y+245} {cx+13} {y+230} {cx} {y+208} Z" fill="#000000" opacity="0.75"/>'
             )
-            # Small gothic cross below the rose
+            # Ornate gothic cross below the rose
             parts.append(
-                f'<path d="M{cx} {y+290} L{cx} {y+344} M{cx-16} {y+310} L{cx+16} {y+310}" '
-                f'fill="none" stroke="#000000" stroke-width="4" opacity="0.5"/>'
+                f'<path d="M{cx} {y+286} L{cx} {y+352} M{cx-20} {y+312} L{cx+20} {y+312}" '
+                f'fill="none" stroke="#000000" stroke-width="4" opacity="0.52"/>'
+            )
+            parts.append(
+                f'<circle cx="{cx}" cy="{y+312}" r="6" fill="#000000" opacity="0.6"/>'
             )
     # Bat silhouettes scattered between arches
     bat = "M0 0 C8 -10 18 -12 26 -4 C34 -12 44 -10 52 0 C44 -2 38 2 34 8 C30 2 22 2 18 8 C14 2 8 -2 0 0 Z"
@@ -622,7 +644,7 @@ def apply_vampire_wallpaper(root: Path) -> None:
         (180, 2730, 0.85), (720, 2850, 1.0),
     ):
         parts.append(
-            f'<g transform="translate({bx},{by}) scale({scale})" opacity="0.6">'
+            f'<g transform="translate({bx},{by}) scale({scale})" opacity="0.62">'
             f'<path d="{bat}" fill="#000000"/></g>'
         )
     # Crimson thorn vines along the edges
@@ -745,11 +767,20 @@ public final class DamonProfileConfig {
     private static final String KEY_SHOW_ID_DC = "damon_show_id_dc";
     private static final String KEY_AVATAR_CORNERS = "damon_avatar_corners";
     private static final String KEY_DEFAULT_PROFILE_TAB = "damon_default_profile_tab";
+    private static final String KEY_AVATAR_ORBIT = "damon_avatar_orbit";
 
     private DamonProfileConfig() {}
 
     private static SharedPreferences prefs() {
         return MessagesController.getGlobalMainSettings();
+    }
+
+    public static boolean isAvatarOrbitEnabled() {
+        return prefs().getBoolean(KEY_AVATAR_ORBIT, true);
+    }
+
+    public static void setAvatarOrbitEnabled(boolean value) {
+        prefs().edit().putBoolean(KEY_AVATAR_ORBIT, value).apply();
     }
 
     public static boolean isHidePhoneNumber() {
@@ -843,6 +874,7 @@ public final class DamonProfileConfig {
         final String[] cornerModes = new String[] { "Круг", "Мягкое скругление", "Скруглённый квадрат" };
         final String[] tabModes = new String[] { "По умолчанию", "Медиа", "Файлы", "Ссылки" };
         final String[] items = new String[] {
+            "Орбита вокруг аватара: " + (isAvatarOrbitEnabled() ? "Вкл" : "Выкл"),
             "Скрывать номер телефона: " + (isHidePhoneNumber() ? "Вкл" : "Выкл"),
             "Показывать ID и DC: " + idModes[getShowIdAndDc()],
             "Скругление аватаров: " + cornerModes[getAvatarCornersMode()],
@@ -853,14 +885,16 @@ public final class DamonProfileConfig {
         b.setTitle("Настройки профиля DamonGram");
         b.setItems(items, (d, which) -> {
             if (which == 0) {
-                setHidePhoneNumber(!isHidePhoneNumber());
+                setAvatarOrbitEnabled(!isAvatarOrbitEnabled());
             } else if (which == 1) {
-                setShowIdAndDc((getShowIdAndDc() + 1) % 3);
+                setHidePhoneNumber(!isHidePhoneNumber());
             } else if (which == 2) {
-                setAvatarCornersMode((getAvatarCornersMode() + 1) % 3);
+                setShowIdAndDc((getShowIdAndDc() + 1) % 3);
             } else if (which == 3) {
-                setDefaultProfileTab((getDefaultProfileTab() + 1) % 4);
+                setAvatarCornersMode((getAvatarCornersMode() + 1) % 3);
             } else if (which == 4) {
+                setDefaultProfileTab((getDefaultProfileTab() + 1) % 4);
+            } else if (which == 5) {
                 showThemePickerDialog(context, resourcesProvider, onChanged);
                 return;
             }
@@ -935,6 +969,10 @@ def install_damon_profile_settings(root: Path) -> None:
             '                } else if (id == 9901) {\n'
             '                    if (getParentActivity() != null) {\n'
             '                        org.telegram.owpengram.DamonProfileConfig.showProfileSettingsDialog(getParentActivity(), resourceProvider, () -> {\n'
+            '                            if (giftsView != null) {\n'
+            '                                giftsView.setBubbles(newDesign || org.telegram.owpengram.DamonProfileConfig.isAvatarOrbitEnabled());\n'
+            '                                giftsView.update();\n'
+            '                            }\n'
             '                            updateRowsIds();\n'
             '                            if (listAdapter != null) listAdapter.notifyDataSetChanged();\n'
             '                        });\n'
@@ -944,8 +982,14 @@ def install_damon_profile_settings(root: Path) -> None:
         if old_item_click in text and "id == 9901" not in text:
             text = text.replace(old_item_click, new_item_click, 1)
 
+        # 4. Always enable 3D avatar orbit bubbles when DamonProfileConfig.isAvatarOrbitEnabled() is true
+        old_bubbles = '        giftsView.setBubbles(newDesign);'
+        new_bubbles = '        giftsView.setBubbles(newDesign || org.telegram.owpengram.DamonProfileConfig.isAvatarOrbitEnabled());'
+        if old_bubbles in text:
+            text = text.replace(old_bubbles, new_bubbles, 1)
+
         pa.write_text(text, encoding="utf-8")
-        print("[OK] ProfileActivity.java hooked with exteraGram profile settings")
+        print("[OK] ProfileActivity.java hooked with exteraGram profile settings + 3D orbit")
 
     # Hook into SettingsActivity.java
     sa = root / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
@@ -983,6 +1027,198 @@ def install_damon_profile_settings(root: Path) -> None:
 
         sa.write_text(text, encoding="utf-8")
         print("[OK] SettingsActivity.java hooked with DamonGram profile settings & theme switcher")
+
+
+def install_avatar_orbit(root: Path) -> None:
+    """Enable 3D orbiting bubbles around the profile avatar (ProfileGiftsView + SharedConfig.profileNewDesign)."""
+    sc = root / "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java"
+    if sc.is_file():
+        text = sc.read_text(encoding="utf-8")
+        text = text.replace(
+            "    public static boolean profileNewDesign = false;",
+            "    public static boolean profileNewDesign = true;",
+            1,
+        )
+        text = text.replace(
+            '            profileNewDesign = preferences.getBoolean("profileNewDesign", false);',
+            '            profileNewDesign = preferences.getBoolean("profileNewDesign", true);',
+            1,
+        )
+        sc.write_text(text, encoding="utf-8")
+        print("[OK] SharedConfig.profileNewDesign enabled by default")
+
+    pgv = root / "TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java"
+    if pgv.is_file():
+        text = pgv.read_text(encoding="utf-8")
+
+        # 1. Null-safe emojiDrawable lifecycle hooks
+        text = text.replace(
+            "        for (Gift gift : gifts) {\n            gift.emojiDrawable.addView(this);\n        }",
+            "        for (Gift gift : gifts) {\n            if (gift.emojiDrawable != null) gift.emojiDrawable.addView(this);\n        }",
+        )
+        text = text.replace(
+            "        for (Gift gift : gifts) {\n            gift.emojiDrawable.removeView(this);\n        }",
+            "        for (Gift gift : gifts) {\n            if (gift.emojiDrawable != null) gift.emojiDrawable.removeView(this);\n        }",
+        )
+        text = text.replace(
+            "                if (isAttachedToWindow()) {\n                    g.emojiDrawable.addView(this);\n                }",
+            "                if (isAttachedToWindow() && g.emojiDrawable != null) {\n                    g.emojiDrawable.addView(this);\n                }",
+        )
+        text = text.replace(
+            "            if (newGift == null) {\n                g.emojiDrawable.removeView(this);\n                g.emojiDrawable = null;",
+            "            if (newGift == null) {\n                if (g.emojiDrawable != null) g.emojiDrawable.removeView(this);\n                g.emojiDrawable = null;",
+        )
+
+        # 2. Add fallbackSymbol support + decorative Gift constructor
+        old_gift_fields = "        public final String slug;\n        private StarsReactionsSheet.Particles particles;"
+        new_gift_fields = (
+            "        public final String slug;\n"
+            "        public final String fallbackSymbol;\n"
+            "        private StarsReactionsSheet.Particles particles;"
+        )
+        assert old_gift_fields in text
+        text = text.replace(old_gift_fields, new_gift_fields, 1)
+
+        text = text.replace(
+            "            slug = gift.slug;\n            initParticles();",
+            "            slug = gift.slug;\n            fallbackSymbol = null;\n            initParticles();",
+            1,
+        )
+        text = text.replace(
+            "            slug = status.slug;\n            initParticles();",
+            "            slug = status.slug;\n            fallbackSymbol = null;\n            initParticles();",
+            1,
+        )
+
+        old_init_particles = "        private void initParticles() {"
+        new_init_particles = (
+            "        public Gift(long id, int color, int edgeColor, String fallbackSymbol) {\n"
+            "            this.id = id;\n"
+            "            this.document = null;\n"
+            "            this.documentId = 0;\n"
+            "            this.color = color;\n"
+            "            this.edgeColor = edgeColor;\n"
+            "            this.slug = null;\n"
+            "            this.fallbackSymbol = fallbackSymbol;\n"
+            "            initParticles();\n"
+            "        }\n\n"
+            "        private void initParticles() {"
+        )
+        text = text.replace(old_init_particles, new_init_particles, 1)
+
+        # 3. Render fallbackSymbol inside draw() and drawBubble() when emojiDrawable is null
+        old_draw_emoji = (
+            "            if (emojiDrawable != null) {\n"
+            "                final int sz = dp(24);\n"
+            "                emojiDrawable.setBounds(-sz / 2, -sz / 2, sz / 2, sz / 2);\n"
+            "                emojiDrawable.setAlpha((int) (0xFF * alpha));\n"
+            "                emojiDrawable.draw(canvas);\n"
+            "            }"
+        )
+        new_draw_emoji = (
+            old_draw_emoji + "\n"
+            "            else if (fallbackSymbol != null) {\n"
+            "                drawOrbitSymbol(canvas, fallbackSymbol, dp(18), alpha);\n"
+            "            }"
+        )
+        text = text.replace(old_draw_emoji, new_draw_emoji, 1)
+
+        old_bubble_emoji = (
+            "            if (emojiDrawable != null) {\n"
+            "                final int sz = dp(BUBBLE_GIFT);\n"
+            "                emojiDrawable.setBounds(-sz / 2, -sz / 2, sz / 2, sz / 2);\n"
+            "                emojiDrawable.setAlpha((int) (0xFF * bubbleAlpha));\n"
+            "                emojiDrawable.draw(canvas);\n"
+            "            }"
+        )
+        new_bubble_emoji = (
+            old_bubble_emoji + "\n"
+            "            else if (fallbackSymbol != null) {\n"
+            "                drawOrbitSymbol(canvas, fallbackSymbol, dp(19), bubbleAlpha);\n"
+            "            }"
+        )
+        text = text.replace(old_bubble_emoji, new_bubble_emoji, 1)
+
+        # 4. Populate decorative DamonGram 3D orbit bubbles when server hasn't sent pinned gifts yet
+        old_update_after_list = (
+            "        boolean changed = false;"
+        )
+        new_update_after_list = (
+            "        if (gifts.isEmpty() && dialogId >= 0 && org.telegram.owpengram.DamonProfileConfig.isAvatarOrbitEnabled()) {\n"
+            "            final int[] colors = new int[] { 0xFFD91638, 0xFF8B5CF6, 0xFFEAB308, 0xFFEC4899, 0xFF38BDF8, 0xFFF43F5E };\n"
+            "            final int[] edges = new int[] { 0xFF4C0519, 0xFF2E1065, 0xFF713F12, 0xFF500724, 0xFF0C4A6E, 0xFF881337 };\n"
+            "            final String[] symbols = new String[] { \"🩸\", \"🦇\", \"💎\", \"👑\", \"🌹\", \"✨\" };\n"
+            "            maxCount = Math.max(maxCount, symbols.length);\n"
+            "            for (int i = 0; i < symbols.length; i++) {\n"
+            "                gifts.add(new Gift(-100L - i, colors[i], edges[i], symbols[i]));\n"
+            "            }\n"
+            "        }\n\n"
+            "        boolean changed = false;"
+        )
+        assert old_update_after_list in text
+        text = text.replace(old_update_after_list, new_update_after_list, 1)
+
+        old_make_emoji = (
+            "                if (g.document != null) {\n"
+            "                    g.emojiDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, g.document);\n"
+            "                } else {\n"
+            "                    g.emojiDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, g.documentId);\n"
+            "                }"
+        )
+        new_make_emoji = (
+            "                if (g.document != null) {\n"
+            "                    g.emojiDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, g.document);\n"
+            "                } else if (g.documentId != 0) {\n"
+            "                    g.emojiDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, g.documentId);\n"
+            "                }"
+        )
+        assert old_make_emoji in text
+        text = text.replace(old_make_emoji, new_make_emoji, 1)
+
+        # 5. Keep orbit smoothly rotating when DamonGram Avatar Orbit is enabled
+        text = text.replace(
+            "        if (!front && (LiteMode.isEnabled(LiteMode.FLAG_PARTICLES) || spinVelocity != 0 || spinDragging)) {",
+            "        if (!front && (LiteMode.isEnabled(LiteMode.FLAG_PARTICLES) || org.telegram.owpengram.DamonProfileConfig.isAvatarOrbitEnabled() || spinVelocity != 0 || spinDragging)) {",
+            1,
+        )
+        text = text.replace(
+            "        final boolean moving = LiteMode.isEnabled(LiteMode.FLAG_PARTICLES);",
+            "        final boolean moving = LiteMode.isEnabled(LiteMode.FLAG_PARTICLES) || org.telegram.owpengram.DamonProfileConfig.isAvatarOrbitEnabled();",
+            1,
+        )
+
+        # 6. Safe click + drawOrbitSymbol helper
+        old_click = (
+            "    public void onGiftClick(Gift gift) {\n"
+            "        Browser.openUrl(getContext(), \"https://t.me/nft/\" + gift.slug);\n"
+            "    }"
+        )
+        new_click = (
+            "    private Paint orbitSymbolPaint;\n\n"
+            "    private void drawOrbitSymbol(Canvas canvas, String symbol, float textSizePx, float alpha) {\n"
+            "        if (orbitSymbolPaint == null) {\n"
+            "            orbitSymbolPaint = new Paint(Paint.ANTI_ALIAS_FLAG);\n"
+            "            orbitSymbolPaint.setTextAlign(Paint.Align.CENTER);\n"
+            "            orbitSymbolPaint.setColor(0xFFFFFFFF);\n"
+            "        }\n"
+            "        orbitSymbolPaint.setTextSize(textSizePx);\n"
+            "        orbitSymbolPaint.setAlpha((int) (0xFF * Math.max(0f, Math.min(1f, alpha))));\n"
+            "        final Paint.FontMetrics fm = orbitSymbolPaint.getFontMetrics();\n"
+            "        final float baseline = -(fm.ascent + fm.descent) * 0.5f;\n"
+            "        canvas.drawText(symbol, 0f, baseline, orbitSymbolPaint);\n"
+            "    }\n\n"
+            "    public void onGiftClick(Gift gift) {\n"
+            "        if (gift.slug == null || gift.slug.isEmpty()) {\n"
+            "            return;\n"
+            "        }\n"
+            "        Browser.openUrl(getContext(), \"https://t.me/nft/\" + gift.slug);\n"
+            "    }"
+        )
+        assert old_click in text
+        text = text.replace(old_click, new_click, 1)
+
+        pgv.write_text(text, encoding="utf-8")
+        print("[OK] ProfileGiftsView.java upgraded with 3D DamonGram avatar orbit bubbles")
 
 
 def main() -> int:
@@ -1115,10 +1351,11 @@ def main() -> int:
     if ICON_PATH:
         replace_icons(root, Path(ICON_PATH).resolve())
 
-    # 9. DamonGram 3 themes (Red/White/Black) + Russian default + exteraGram profile settings + no-Telegram public server
+    # 9. DamonGram 3 themes (Red/White/Black) + Russian default + exteraGram profile settings + 3D avatar orbit + no-Telegram public server
     apply_damongram_theme(root)
     apply_russian_default(root)
     install_damon_profile_settings(root)
+    install_avatar_orbit(root)
     remove_telegram_and_enforce_damongram(root)
     apply_vampire_wallpaper(root)
 
