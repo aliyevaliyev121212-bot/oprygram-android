@@ -289,6 +289,156 @@ VAMPIRE_OVERRIDES = {
     "divider": "#2E0C14",
 }
 
+DAMON_WHITE_OVERRIDES = {
+    "windowBackgroundWhite": "#FFFFFF",
+    "windowBackgroundGray": "#F4F5F7",
+    "windowBackgroundWhiteBlackText": "#180A0D",
+    "windowBackgroundWhiteGrayText": "#6E545A",
+    "windowBackgroundWhiteGrayText2": "#8A6F75",
+    "windowBackgroundWhiteBlueText": "#C91432",
+    "windowBackgroundWhiteBlueText2": "#D91638",
+    "windowBackgroundWhiteBlueText3": "#D91638",
+    "windowBackgroundWhiteBlueText4": "#C91432",
+    "windowBackgroundWhiteBlueText5": "#D91638",
+    "windowBackgroundWhiteBlueText6": "#D91638",
+    "windowBackgroundWhiteBlueText7": "#D91638",
+    "windowBackgroundWhiteBlueButton": "#D91638",
+    "windowBackgroundWhiteBlueIcon": "#C91432",
+    "windowBackgroundChecked": "#B8142E",
+    "dialogBackground": "#FFFFFF",
+    "dialogBackgroundGray": "#F4F5F7",
+    "dialogTextBlack": "#180A0D",
+    "dialogTextBlue": "#D91638",
+    "dialogTextBlue2": "#D91638",
+    "dialogTextBlue3": "#D91638",
+    "dialogTextBlue4": "#D91638",
+    "dialogButton": "#D91638",
+    "dialogButtonSelector": "#22D91638",
+    "actionBarDefault": "#B8142E",
+    "actionBarDefaultTitle": "#FFFFFF",
+    "actionBarDefaultSubtitle": "#FFE2E7",
+    "actionBarDefaultIcon": "#FFFFFF",
+    "actionBarDefaultSearch": "#FFFFFF",
+    "actionBarDefaultSearchPlaceholder": "#FFD0D8",
+    "actionBarDefaultArchived": "#9E1027",
+    "actionBarDefaultSubmenuBackground": "#FFFFFF",
+    "actionBarDefaultSelector": "#33FFFFFF",
+    "actionBarActionModeDefault": "#FFFFFF",
+    "actionBarActionModeDefaultTop": "#9E1027",
+    "chats_actionBackground": "#D91638",
+    "chats_actionPressedBackground": "#B8142E",
+    "chats_actionIcon": "#FFFFFF",
+    "chats_unreadCounter": "#D91638",
+    "chats_unreadCounterMuted": "#C9B3B8",
+    "chats_name": "#180A0D",
+    "chats_nameMessage": "#5E4349",
+    "chats_message": "#7A5F65",
+    "chats_date": "#8A6F75",
+    "chats_menuBackground": "#FFFFFF",
+    "chats_menuTopBackground": "#B8142E",
+    "chats_menuItemText": "#180A0D",
+    "chats_menuItemIcon": "#C91432",
+    "chat_inBubble": "#F4F5F7",
+    "chat_inBubbleSelected": "#FDE6EA",
+    "chat_outBubble": "#FCE0E5",
+    "chat_outBubbleSelected": "#F7C5CE",
+    "chat_messagePanelBackground": "#FFFFFF",
+    "chat_messagePanelText": "#180A0D",
+    "chat_messagePanelHint": "#8A6F75",
+    "chat_messagePanelSend": "#D91638",
+    "chat_messagePanelIcons": "#6E545A",
+    "chat_goDownButtonCounterBackground": "#D91638",
+    "chat_inTimeText": "#7A5F65",
+    "chat_outTimeText": "#9E1027",
+    "chat_outSentCheck": "#D91638",
+    "chat_outSentClock": "#9E1027",
+    "switchTrack": "#D6C5C9",
+    "switchTrackChecked": "#D91638",
+    "checkboxCheck": "#FFFFFF",
+    "radioBackgroundChecked": "#D91638",
+    "featuredStickers_addButton": "#D91638",
+    "featuredStickers_addButtonPressed": "#B8142E",
+    "player_progress": "#D91638",
+    "progressCircle": "#D91638",
+    "listSelectorSDK21": "#1AD91638",
+    "divider": "#EDE4E6",
+}
+
+DAMON_BLACK_OVERRIDES = {
+    "windowBackgroundWhite": "#000000",
+    "windowBackgroundGray": "#000000",
+    "windowBackgroundWhiteBlackText": "#F5F5F7",
+    "windowBackgroundWhiteGrayText": "#9E9EA6",
+    "windowBackgroundWhiteGrayText2": "#787882",
+    "windowBackgroundWhiteBlueText": "#FF2A4B",
+    "windowBackgroundWhiteBlueText2": "#FF4D6D",
+    "windowBackgroundWhiteBlueText3": "#FF4D6D",
+    "windowBackgroundWhiteBlueText4": "#FF2A4B",
+    "windowBackgroundWhiteBlueText5": "#FF4D6D",
+    "windowBackgroundWhiteBlueText6": "#FF4D6D",
+    "windowBackgroundWhiteBlueText7": "#FF4D6D",
+    "windowBackgroundWhiteBlueButton": "#E5193B",
+    "windowBackgroundWhiteBlueIcon": "#FF2A4B",
+    "windowBackgroundChecked": "#B8142E",
+    "dialogBackground": "#0A0A0C",
+    "dialogBackgroundGray": "#000000",
+    "dialogTextBlack": "#F5F5F7",
+    "dialogTextBlue": "#FF4D6D",
+    "dialogTextBlue2": "#FF4D6D",
+    "dialogTextBlue3": "#FF4D6D",
+    "dialogTextBlue4": "#FF4D6D",
+    "dialogButton": "#FF4D6D",
+    "dialogButtonSelector": "#33FF2A4B",
+    "actionBarDefault": "#000000",
+    "actionBarDefaultTitle": "#F5F5F7",
+    "actionBarDefaultSubtitle": "#9E9EA6",
+    "actionBarDefaultIcon": "#F5F5F7",
+    "actionBarDefaultSearch": "#F5F5F7",
+    "actionBarDefaultSearchPlaceholder": "#787882",
+    "actionBarDefaultArchived": "#000000",
+    "actionBarDefaultSubmenuBackground": "#0E0E11",
+    "actionBarDefaultSelector": "#33FF2A4B",
+    "actionBarActionModeDefault": "#0A0A0C",
+    "actionBarActionModeDefaultTop": "#000000",
+    "chats_actionBackground": "#E5193B",
+    "chats_actionPressedBackground": "#FF2A4B",
+    "chats_actionIcon": "#FFFFFF",
+    "chats_unreadCounter": "#E5193B",
+    "chats_unreadCounterMuted": "#323238",
+    "chats_name": "#F5F5F7",
+    "chats_nameMessage": "#9E9EA6",
+    "chats_message": "#787882",
+    "chats_date": "#666670",
+    "chats_menuBackground": "#000000",
+    "chats_menuTopBackground": "#0A0A0C",
+    "chats_menuItemText": "#F5F5F7",
+    "chats_menuItemIcon": "#FF2A4B",
+    "chat_inBubble": "#101014",
+    "chat_inBubbleSelected": "#221218",
+    "chat_outBubble": "#520A18",
+    "chat_outBubbleSelected": "#700E21",
+    "chat_messagePanelBackground": "#000000",
+    "chat_messagePanelText": "#F5F5F7",
+    "chat_messagePanelHint": "#787882",
+    "chat_messagePanelSend": "#FF2A4B",
+    "chat_messagePanelIcons": "#9E9EA6",
+    "chat_goDownButtonCounterBackground": "#E5193B",
+    "chat_inTimeText": "#787882",
+    "chat_outTimeText": "#E0A8B2",
+    "chat_outSentCheck": "#FF6B84",
+    "chat_outSentClock": "#E0A8B2",
+    "switchTrack": "#2C2C32",
+    "switchTrackChecked": "#E5193B",
+    "checkboxCheck": "#FFFFFF",
+    "radioBackgroundChecked": "#FF2A4B",
+    "featuredStickers_addButton": "#E5193B",
+    "featuredStickers_addButtonPressed": "#FF2A4B",
+    "player_progress": "#FF2A4B",
+    "progressCircle": "#FF2A4B",
+    "listSelectorSDK21": "#26FF2A4B",
+    "divider": "#141418",
+}
+
 
 def hex_to_signed_argb(h: str) -> str:
     val = int(h.lstrip("#"), 16)
@@ -299,24 +449,33 @@ def hex_to_signed_argb(h: str) -> str:
     return str(val)
 
 
-def apply_damongram_theme(root: Path) -> None:
-    night = root / "TMessagesProj/src/main/assets/night.attheme"
-    if night.is_file():
-        lines = night.read_text(encoding="utf-8", errors="replace").splitlines()
-        existing, order = {}, []
-        for line in lines:
-            if "=" in line and not line.lstrip().startswith("#"):
-                k, v = line.split("=", 1)
-                k = k.strip()
-                if k not in existing:
-                    order.append(k)
-                existing[k] = v.strip()
-        for k, col in VAMPIRE_OVERRIDES.items():
+def patch_attheme(path: Path, overrides: dict) -> bool:
+    if not path.is_file():
+        return False
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    existing, order = {}, []
+    for line in lines:
+        if "=" in line and not line.lstrip().startswith("#"):
+            k, v = line.split("=", 1)
+            k = k.strip()
             if k not in existing:
                 order.append(k)
-            existing[k] = hex_to_signed_argb(col)
-        night.write_text("\n".join(f"{k}={existing[k]}" for k in order) + "\n", encoding="utf-8")
-        print(f"[OK] DamonGram blood-red night.attheme ({len(VAMPIRE_OVERRIDES)} colors)")
+            existing[k] = v.strip()
+    for k, col in overrides.items():
+        if k not in existing:
+            order.append(k)
+        existing[k] = hex_to_signed_argb(col)
+    path.write_text("\n".join(f"{k}={existing[k]}" for k in order) + "\n", encoding="utf-8")
+    return True
+
+
+def apply_damongram_theme(root: Path) -> None:
+    if patch_attheme(root / "TMessagesProj/src/main/assets/night.attheme", VAMPIRE_OVERRIDES):
+        print(f"[OK] Damon Red (night.attheme, {len(VAMPIRE_OVERRIDES)} colors)")
+    if patch_attheme(root / "TMessagesProj/src/main/assets/day.attheme", DAMON_WHITE_OVERRIDES):
+        print(f"[OK] Damon White (day.attheme, {len(DAMON_WHITE_OVERRIDES)} colors)")
+    if patch_attheme(root / "TMessagesProj/src/main/assets/darkblue.attheme", DAMON_BLACK_OVERRIDES):
+        print(f"[OK] Damon Black AMOLED (darkblue.attheme, {len(DAMON_BLACK_OVERRIDES)} colors)")
 
     theme_java = root / "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java"
     if theme_java.is_file():
@@ -327,12 +486,34 @@ def apply_damongram_theme(root: Path) -> None:
             'themesDict.put("Night", currentDayTheme = defaultTheme = currentNightTheme = themeInfo);',
             1,
         )
+        # Preview colors for Damon Red (Night), Damon White (Day), Damon Black (Dark Blue)
         text = text.replace(
             'themeInfo.previewBackgroundColor = 0xff535659;\n        themeInfo.previewInColor = 0xff747A84;\n        themeInfo.previewOutColor = 0xff75A2E6;',
             'themeInfo.previewBackgroundColor = 0xff160509;\n        themeInfo.previewInColor = 0xff280910;\n        themeInfo.previewOutColor = 0xff8c142d;',
         )
+        text = text.replace(
+            'themeInfo.previewBackgroundColor = 0xffffffff;\n        themeInfo.previewInColor = 0xffebeef4;\n        themeInfo.previewOutColor = 0xff7cb2fe;',
+            'themeInfo.previewBackgroundColor = 0xffffffff;\n        themeInfo.previewInColor = 0xfff4f5f7;\n        themeInfo.previewOutColor = 0xffd91638;',
+        )
+        text = text.replace(
+            'themeInfo.previewBackgroundColor = 0xff5f6e82;\n        themeInfo.previewInColor = 0xff76869c;\n        themeInfo.previewOutColor = 0xff82a8e3;',
+            'themeInfo.previewBackgroundColor = 0xff000000;\n        themeInfo.previewInColor = 0xff101014;\n        themeInfo.previewOutColor = 0xff8c142d;',
+        )
+        # User-facing names for the 3 DamonGram themes
+        text = text.replace(
+            '            } else if ("Dark Blue".equals(name)) {\n                return getString(R.string.ThemeDark);\n',
+            '            } else if ("Dark Blue".equals(name)) {\n                return "Damon Black";\n',
+        )
+        text = text.replace(
+            '            } else if ("Day".equals(name)) {\n                return getString(R.string.ThemeDay);\n',
+            '            } else if ("Day".equals(name)) {\n                return "Damon White";\n',
+        )
+        text = text.replace(
+            '            } else if ("Night".equals(name)) {\n                return getString(R.string.ThemeNight);\n',
+            '            } else if ("Night".equals(name)) {\n                return "Damon Red";\n',
+        )
         theme_java.write_text(text, encoding="utf-8")
-        print("[OK] Theme.java boots directly into DamonGram Night (Vampire Blood)")
+        print("[OK] Theme.java configured with Damon Red, Damon White, and Damon Black")
 
     # DamonGram welcome / call-to-action strings
     res = root / "TMessagesProj/src/main/res"
@@ -510,6 +691,300 @@ def apply_vampire_wallpaper(root: Path) -> None:
         print(f"[WARN] Illustration duotone skipped: {exc}")
 
 
+def apply_russian_default(root: Path) -> None:
+    """Default DamonGram UI language to Russian ('ru') when no explicit language preference is saved."""
+    lc = root / "TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java"
+    if not lc.is_file():
+        return
+    text = lc.read_text(encoding="utf-8")
+    old_block = (
+        '            if (currentInfo == null && systemDefaultLocale.getLanguage() != null) {\n'
+        '                currentInfo = getLanguageFromDict(systemDefaultLocale.getLanguage());\n'
+        '            }\n'
+        '            if (currentInfo == null) {\n'
+        '                currentInfo = getLanguageFromDict(getLocaleString(systemDefaultLocale));\n'
+        '                if (currentInfo == null) {\n'
+        '                    currentInfo = getLanguageFromDict("en");\n'
+        '                }\n'
+        '            }'
+    )
+    new_block = (
+        '            if (currentInfo == null) {\n'
+        '                currentInfo = getLanguageFromDict("ru");\n'
+        '            }\n'
+        '            if (currentInfo == null && systemDefaultLocale.getLanguage() != null) {\n'
+        '                currentInfo = getLanguageFromDict(systemDefaultLocale.getLanguage());\n'
+        '            }\n'
+        '            if (currentInfo == null) {\n'
+        '                currentInfo = getLanguageFromDict(getLocaleString(systemDefaultLocale));\n'
+        '                if (currentInfo == null) {\n'
+        '                    currentInfo = getLanguageFromDict("en");\n'
+        '                }\n'
+        '            }'
+    )
+    if old_block in text:
+        lc.write_text(text.replace(old_block, new_block, 1), encoding="utf-8")
+        print("[OK] Default language set to Russian (ru) in LocaleController.java")
+
+
+DAMON_PROFILE_CONFIG_JAVA = """package org.telegram.owpengram;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.Theme;
+
+/**
+ * Настройки профиля DamonGram, адаптированные из exteraGram (https://github.com/exteraSquad/exteraGram, GPL-3.0).
+ */
+public final class DamonProfileConfig {
+    private static final String KEY_HIDE_PHONE = "damon_hide_phone";
+    private static final String KEY_SHOW_ID_DC = "damon_show_id_dc";
+    private static final String KEY_AVATAR_CORNERS = "damon_avatar_corners";
+    private static final String KEY_DEFAULT_PROFILE_TAB = "damon_default_profile_tab";
+
+    private DamonProfileConfig() {}
+
+    private static SharedPreferences prefs() {
+        return MessagesController.getGlobalMainSettings();
+    }
+
+    public static boolean isHidePhoneNumber() {
+        return prefs().getBoolean(KEY_HIDE_PHONE, false);
+    }
+
+    public static void setHidePhoneNumber(boolean value) {
+        prefs().edit().putBoolean(KEY_HIDE_PHONE, value).apply();
+    }
+
+    /** 0 = Выкл, 1 = Telegram API, 2 = Bot API */
+    public static int getShowIdAndDc() {
+        return prefs().getInt(KEY_SHOW_ID_DC, 1);
+    }
+
+    public static void setShowIdAndDc(int mode) {
+        prefs().edit().putInt(KEY_SHOW_ID_DC, Math.max(0, Math.min(2, mode))).apply();
+    }
+
+    /** 0 = Круг, 1 = Мягкое скругление, 2 = Скруглённый квадрат */
+    public static int getAvatarCornersMode() {
+        return prefs().getInt(KEY_AVATAR_CORNERS, 0);
+    }
+
+    public static void setAvatarCornersMode(int mode) {
+        prefs().edit().putInt(KEY_AVATAR_CORNERS, Math.max(0, Math.min(2, mode))).apply();
+    }
+
+    public static int getAvatarRadiusDp(int defaultDp) {
+        int mode = getAvatarCornersMode();
+        if (mode == 1) return 14;
+        if (mode == 2) return 8;
+        return defaultDp;
+    }
+
+    /** 0 = По умолчанию, 1 = Медиа, 2 = Файлы, 3 = Ссылки */
+    public static int getDefaultProfileTab() {
+        return prefs().getInt(KEY_DEFAULT_PROFILE_TAB, 0);
+    }
+
+    public static void setDefaultProfileTab(int tab) {
+        prefs().edit().putInt(KEY_DEFAULT_PROFILE_TAB, Math.max(0, Math.min(3, tab))).apply();
+    }
+
+    public static String formatIdAndDc(long peerId, int dcId, boolean isChannelOrSupergroup) {
+        int mode = getShowIdAndDc();
+        if (mode == 0 || peerId == 0) return null;
+        long displayId = peerId;
+        if (mode == 2 && isChannelOrSupergroup && peerId > 0) {
+            displayId = -1000000000000L - peerId;
+        }
+        if (dcId > 0) {
+            return "ID: " + displayId + " · DC " + dcId;
+        }
+        return "ID: " + displayId;
+    }
+
+    public static String currentThemeDisplayName() {
+        Theme.ThemeInfo current = Theme.getCurrentTheme();
+        if (current == null) return "Damon Red";
+        return current.getName();
+    }
+
+    public static void applyDamonTheme(String internalKey) {
+        Theme.ThemeInfo info = Theme.getTheme(internalKey);
+        if (info == null) return;
+        Theme.applyTheme(info, false, false, false);
+        Theme.saveCurrentTheme(info, false, false, false);
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme);
+    }
+
+    public static void showThemePickerDialog(Context context, Theme.ResourcesProvider resourcesProvider, Runnable onChanged) {
+        final String[] labels = new String[] {
+            "Damon Red (Тёмно-красная)",
+            "Damon White (Светлая)",
+            "Damon Black (AMOLED)"
+        };
+        final String[] keys = new String[] { "Night", "Day", "Dark Blue" };
+        AlertDialog.Builder b = new AlertDialog.Builder(context, resourcesProvider);
+        b.setTitle("Тема DamonGram");
+        b.setItems(labels, (d, which) -> {
+            applyDamonTheme(keys[which]);
+            if (onChanged != null) onChanged.run();
+        });
+        b.setNegativeButton("Закрыть", null);
+        b.show();
+    }
+
+    public static void showProfileSettingsDialog(Context context, Theme.ResourcesProvider resourcesProvider, Runnable onChanged) {
+        final String[] idModes = new String[] { "Выкл", "Telegram API", "Bot API" };
+        final String[] cornerModes = new String[] { "Круг", "Мягкое скругление", "Скруглённый квадрат" };
+        final String[] tabModes = new String[] { "По умолчанию", "Медиа", "Файлы", "Ссылки" };
+        final String[] items = new String[] {
+            "Скрывать номер телефона: " + (isHidePhoneNumber() ? "Вкл" : "Выкл"),
+            "Показывать ID и DC: " + idModes[getShowIdAndDc()],
+            "Скругление аватаров: " + cornerModes[getAvatarCornersMode()],
+            "Вкладка профиля: " + tabModes[getDefaultProfileTab()],
+            "Тема оформления: " + currentThemeDisplayName()
+        };
+        AlertDialog.Builder b = new AlertDialog.Builder(context, resourcesProvider);
+        b.setTitle("Настройки профиля DamonGram");
+        b.setItems(items, (d, which) -> {
+            if (which == 0) {
+                setHidePhoneNumber(!isHidePhoneNumber());
+            } else if (which == 1) {
+                setShowIdAndDc((getShowIdAndDc() + 1) % 3);
+            } else if (which == 2) {
+                setAvatarCornersMode((getAvatarCornersMode() + 1) % 3);
+            } else if (which == 3) {
+                setDefaultProfileTab((getDefaultProfileTab() + 1) % 4);
+            } else if (which == 4) {
+                showThemePickerDialog(context, resourcesProvider, onChanged);
+                return;
+            }
+            if (onChanged != null) onChanged.run();
+            AndroidUtilities.runOnUIThread(() -> showProfileSettingsDialog(context, resourcesProvider, onChanged), 60);
+        });
+        b.setPositiveButton("Готово", null);
+        b.show();
+    }
+}
+"""
+
+
+def install_damon_profile_settings(root: Path) -> None:
+    cfg_path = root / "TMessagesProj/src/main/java/org/telegram/owpengram/DamonProfileConfig.java"
+    cfg_path.write_text(DAMON_PROFILE_CONFIG_JAVA, encoding="utf-8")
+    print("[OK] Installed DamonProfileConfig.java (exteraGram profile settings, GPL-3.0)")
+
+    # Hook into ProfileActivity.java
+    pa = root / "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
+    if pa.is_file():
+        text = pa.read_text(encoding="utf-8")
+        # 1. Hide own phone number in phoneRow when enabled
+        old_phone = (
+            '                        if (user != null && !TextUtils.isEmpty(vcardPhone)) {\n'
+            '                            text = PhoneFormat.getInstance().format("+" + vcardPhone);\n'
+            '                            phoneNumber = vcardPhone;\n'
+            '                        } else if (user != null && !TextUtils.isEmpty(user.phone)) {\n'
+            '                            text = PhoneFormat.getInstance().format("+" + user.phone);\n'
+            '                            phoneNumber = user.phone;\n'
+            '                        } else {'
+        )
+        new_phone = (
+            '                        if (myProfile && org.telegram.owpengram.DamonProfileConfig.isHidePhoneNumber()) {\n'
+            '                            text = "Скрыто (DamonGram)";\n'
+            '                            phoneNumber = null;\n'
+            '                        } else if (user != null && !TextUtils.isEmpty(vcardPhone)) {\n'
+            '                            text = PhoneFormat.getInstance().format("+" + vcardPhone);\n'
+            '                            phoneNumber = vcardPhone;\n'
+            '                        } else if (user != null && !TextUtils.isEmpty(user.phone)) {\n'
+            '                            text = PhoneFormat.getInstance().format("+" + user.phone);\n'
+            '                            phoneNumber = user.phone;\n'
+            '                        } else {'
+        )
+        if old_phone in text:
+            text = text.replace(old_phone, new_phone, 1)
+
+        # 2. Show ID & DC in phoneRow subtitle when enabled
+        old_detail = 'detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);'
+        new_detail = (
+            'String _damonLabel = LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile);\n'
+            '                        String _damonIdDc = org.telegram.owpengram.DamonProfileConfig.formatIdAndDc(userId, user != null && user.photo != null ? user.photo.dc_id : 0, false);\n'
+            '                        if (_damonIdDc != null) _damonLabel = _damonLabel + " · " + _damonIdDc;\n'
+            '                        detailCell.setTextAndValue(text, _damonLabel, false);'
+        )
+        if old_detail in text:
+            text = text.replace(old_detail, new_detail, 1)
+
+        # 3. Add "Настройки профиля" to ProfileActivity 3-dot menu (otherItem)
+        old_menu_anchor = 'otherItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));'
+        new_menu_anchor = (
+            'otherItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));\n'
+            '        if (myProfile) {\n'
+            '            otherItem.addSubItem(9901, R.drawable.msg_settings, "Настройки профиля");\n'
+            '        }'
+        )
+        if old_menu_anchor in text and "9901" not in text:
+            text = text.replace(old_menu_anchor, new_menu_anchor, 1)
+
+        old_item_click = '                } else if (id == edit_profile) {'
+        new_item_click = (
+            '                } else if (id == 9901) {\n'
+            '                    if (getParentActivity() != null) {\n'
+            '                        org.telegram.owpengram.DamonProfileConfig.showProfileSettingsDialog(getParentActivity(), resourceProvider, () -> {\n'
+            '                            updateRowsIds();\n'
+            '                            if (listAdapter != null) listAdapter.notifyDataSetChanged();\n'
+            '                        });\n'
+            '                    }\n'
+            '                } else if (id == edit_profile) {'
+        )
+        if old_item_click in text and "id == 9901" not in text:
+            text = text.replace(old_item_click, new_item_click, 1)
+
+        pa.write_text(text, encoding="utf-8")
+        print("[OK] ProfileActivity.java hooked with exteraGram profile settings")
+
+    # Hook into SettingsActivity.java
+    sa = root / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+    if sa.is_file():
+        text = sa.read_text(encoding="utf-8")
+        old_settings_anchor = '        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));'
+        new_settings_anchor = (
+            old_settings_anchor + '\n'
+            '        items.add(SettingCell.Factory.of(901, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_account, "Настройки профиля DamonGram", "Скрытие номера, ID/DC, углы аватара"));\n'
+            '        items.add(SettingCell.Factory.of(902, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_chat, "Тема DamonGram", org.telegram.owpengram.DamonProfileConfig.currentThemeDisplayName()));'
+        )
+        if old_settings_anchor in text and "Factory.of(901," not in text:
+            text = text.replace(old_settings_anchor, new_settings_anchor, 1)
+
+        old_switch_anchor = '            case 10:\n                presentSettingFragment(new LanguageSelectActivity());\n                break;'
+        new_switch_anchor = (
+            old_switch_anchor + '\n'
+            '            case 901:\n'
+            '                if (getParentActivity() != null) {\n'
+            '                    org.telegram.owpengram.DamonProfileConfig.showProfileSettingsDialog(getParentActivity(), getResourceProvider(), () -> {\n'
+            '                        if (listView != null && listView.adapter != null) listView.adapter.update(true);\n'
+            '                    });\n'
+            '                }\n'
+            '                break;\n'
+            '            case 902:\n'
+            '                if (getParentActivity() != null) {\n'
+            '                    org.telegram.owpengram.DamonProfileConfig.showThemePickerDialog(getParentActivity(), getResourceProvider(), () -> {\n'
+            '                        if (listView != null && listView.adapter != null) listView.adapter.update(true);\n'
+            '                    });\n'
+            '                }\n'
+            '                break;'
+        )
+        if old_switch_anchor in text and "case 901:" not in text:
+            text = text.replace(old_switch_anchor, new_switch_anchor, 1)
+
+        sa.write_text(text, encoding="utf-8")
+        print("[OK] SettingsActivity.java hooked with DamonGram profile settings & theme switcher")
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: rebrand_oprygram.py <source_dir>", file=sys.stderr)
@@ -640,8 +1115,10 @@ def main() -> int:
     if ICON_PATH:
         replace_icons(root, Path(ICON_PATH).resolve())
 
-    # 9. DamonGram vampire blood theme + no-Telegram public server
+    # 9. DamonGram 3 themes (Red/White/Black) + Russian default + exteraGram profile settings + no-Telegram public server
     apply_damongram_theme(root)
+    apply_russian_default(root)
+    install_damon_profile_settings(root)
     remove_telegram_and_enforce_damongram(root)
     apply_vampire_wallpaper(root)
 

@@ -152,8 +152,8 @@ jobs:
           - База: \`owpengram/owpengram-android-client\` (\`${UPSTREAM_SHA}\`, GPL-2.0)
           - Размер APK: \`${APK_SIZE_MB} MiB\`
           - Пакет: \`com.damongram.messenger\`
-          - Сервер: DamonGram бесплатный публичный (\`57.128.193.50:2398\`), без входа в Telegram
-          - Тема: DamonGram «Vampire Blood»
+          - Сервер: DamonGram (\`https://damongram.onrender.com\`) + публичный MTProto (\`57.128.193.50:2398\`)
+          - Темы: Damon Red, Damon White, Damon Black · Настройки профиля exteraGram (GPL-3.0)
           EOF
           )
           gh release create "$TAG" dist/DamonGram.apk dist/DamonGram.apk.sha256 \
@@ -180,4 +180,4 @@ jobs:
             -F "versionName=DamonGram D${{ github.run_number }}" \
             -F "versionCode=${{ github.run_number }}" \
             -F "certSha256=$CERT" \
-            "${SERVER_URL:-https://oprygram-server.onrender.com}/api/ci/releases"
+            "${SERVER_URL:-https://damongram.onrender.com}/api/ci/releases"
