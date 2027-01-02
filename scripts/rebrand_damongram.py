@@ -555,6 +555,24 @@ def remove_telegram_and_enforce_damongram(root: Path) -> None:
             '            description = "DamonGram \u2014 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0439 \u043f\u0443\u0431\u043b\u0438\u0447\u043d\u044b\u0439 \u0441\u0435\u0440\u0432\u0435\u0440";\n'
             '        }\n',
         )
+        # 5. Keep existing OwpenGram branding replaced everywhere, including custom/cached servers
+        text = text.replace(
+            '        OwpengramServer s = getServerForAccount(accountNum);\n        return (s != null) ? s.name : null;',
+            '        OwpengramServer s = getServerForAccount(accountNum);\n'
+            '        if (s == null || s.name == null) return null;\n'
+            '        if ("owpengram".equalsIgnoreCase(s.name.trim())) return "DamonGram";\n'
+            '        return s.name;',
+        )
+        text = text.replace(
+            '        if (TextUtils.isEmpty(name)) {\n            // Straight from the resources: this runs inside LocaleController\'s string lookup.\n            name = ApplicationLoader.applicationContext.getString(R.string.AppName);\n        }',
+            '        if ("owpengram".equalsIgnoreCase(name)) {\n'
+            '            name = "DamonGram";\n'
+            '        }\n'
+            '        if (TextUtils.isEmpty(name)) {\n'
+            '            // Straight from the resources: this runs inside LocaleController\'s string lookup.\n'
+            '            name = ApplicationLoader.applicationContext.getString(R.string.AppName);\n'
+            '        }',
+        )
         servers.write_text(text, encoding="utf-8")
         print("[OK] Removed Telegram cloud from server list; enforced DamonGram server branding")
 
@@ -563,14 +581,29 @@ def remove_telegram_and_enforce_damongram(root: Path) -> None:
         "TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java",
         "TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java",
         "TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java",
+        "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+        "TMessagesProj/src/main/java/org/telegram/messenger/OSMMapsProvider.java",
         "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java",
         "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
+        "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+        "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
     ):
         f = root / rel
         if f.is_file():
             t = f.read_text(encoding="utf-8")
-            if '"OwpenGram"' in t:
-                f.write_text(t.replace('"OwpenGram"', '"DamonGram"'), encoding="utf-8")
+            nt = (
+                t.replace('"OwpenGram Images"', '"DamonGram Images"')
+                 .replace('"OwpenGram Video"', '"DamonGram Video"')
+                 .replace('"OwpenGram Audio"', '"DamonGram Audio"')
+                 .replace('"OwpenGram Documents"', '"DamonGram Documents"')
+                 .replace('"OwpenGram Files"', '"DamonGram Files"')
+                 .replace('"OwpenGram Stories"', '"DamonGram Stories"')
+                 .replace('"OwpenGram "', '"DamonGram "')
+                 .replace('"OwpenGram/"', '"DamonGram/"')
+                 .replace('"OwpenGram"', '"DamonGram"')
+            )
+            if nt != t:
+                f.write_text(nt, encoding="utf-8")
                 print(f"[OK] DamonGram folder/brand string: {rel}")
 
 
@@ -811,9 +844,20 @@ public final class DamonProfileConfig {
 
     public static int getAvatarRadiusDp(int defaultDp) {
         int mode = getAvatarCornersMode();
-        if (mode == 1) return 14;
-        if (mode == 2) return 8;
+        if (mode == 1) return 22;
+        if (mode == 2) return 10;
         return defaultDp;
+    }
+
+    public static void ensureProfileDefaults() {
+        SharedPreferences p = prefs();
+        if (!p.getBoolean("damon_v3_profile_defaults", false)) {
+            org.telegram.messenger.SharedConfig.profileNewDesign = true;
+            p.edit()
+                .putBoolean("profileNewDesign", true)
+                .putBoolean("damon_v3_profile_defaults", true)
+                .apply();
+        }
     }
 
     /** 0 = По умолчанию, 1 = Медиа, 2 = Файлы, 3 = Ссылки */
@@ -874,6 +918,7 @@ public final class DamonProfileConfig {
         final String[] cornerModes = new String[] { "Круг", "Мягкое скругление", "Скруглённый квадрат" };
         final String[] tabModes = new String[] { "По умолчанию", "Медиа", "Файлы", "Ссылки" };
         final String[] items = new String[] {
+            "Стиль профиля (круглый): " + (org.telegram.messenger.SharedConfig.profileNewDesign ? "Вкл" : "Выкл"),
             "Орбита вокруг аватара: " + (isAvatarOrbitEnabled() ? "Вкл" : "Выкл"),
             "Скрывать номер телефона: " + (isHidePhoneNumber() ? "Вкл" : "Выкл"),
             "Показывать ID и DC: " + idModes[getShowIdAndDc()],
@@ -885,16 +930,18 @@ public final class DamonProfileConfig {
         b.setTitle("Настройки профиля DamonGram");
         b.setItems(items, (d, which) -> {
             if (which == 0) {
-                setAvatarOrbitEnabled(!isAvatarOrbitEnabled());
+                org.telegram.messenger.SharedConfig.toggleProfileNewDesign();
             } else if (which == 1) {
-                setHidePhoneNumber(!isHidePhoneNumber());
+                setAvatarOrbitEnabled(!isAvatarOrbitEnabled());
             } else if (which == 2) {
-                setShowIdAndDc((getShowIdAndDc() + 1) % 3);
+                setHidePhoneNumber(!isHidePhoneNumber());
             } else if (which == 3) {
-                setAvatarCornersMode((getAvatarCornersMode() + 1) % 3);
+                setShowIdAndDc((getShowIdAndDc() + 1) % 3);
             } else if (which == 4) {
-                setDefaultProfileTab((getDefaultProfileTab() + 1) % 4);
+                setAvatarCornersMode((getAvatarCornersMode() + 1) % 3);
             } else if (which == 5) {
+                setDefaultProfileTab((getDefaultProfileTab() + 1) % 4);
+            } else if (which == 6) {
                 showThemePickerDialog(context, resourcesProvider, onChanged);
                 return;
             }
@@ -969,10 +1016,16 @@ def install_damon_profile_settings(root: Path) -> None:
             '                } else if (id == 9901) {\n'
             '                    if (getParentActivity() != null) {\n'
             '                        org.telegram.owpengram.DamonProfileConfig.showProfileSettingsDialog(getParentActivity(), resourceProvider, () -> {\n'
+            '                            if (org.telegram.messenger.SharedConfig.profileNewDesign != newDesign && getParentLayout() != null) {\n'
+            '                                presentFragment(new ProfileActivity(getArguments()), true);\n'
+            '                                return;\n'
+            '                            }\n'
             '                            if (giftsView != null) {\n'
             '                                giftsView.setBubbles(newDesign || org.telegram.owpengram.DamonProfileConfig.isAvatarOrbitEnabled());\n'
             '                                giftsView.update();\n'
             '                            }\n'
+            '                            updateAvatarRoundRadius();\n'
+            '                            if (avatarImage != null) avatarImage.invalidate();\n'
             '                            updateRowsIds();\n'
             '                            if (listAdapter != null) listAdapter.notifyDataSetChanged();\n'
             '                        });\n'
@@ -988,8 +1041,76 @@ def install_damon_profile_settings(root: Path) -> None:
         if old_bubbles in text:
             text = text.replace(old_bubbles, new_bubbles, 1)
 
+        # 5. Wire circular newDesign default, avatar corners radius, and glowing circular ring
+        text = text.replace(
+            '    private final boolean newDesign = SharedConfig.profileNewDesign;',
+            '    static { org.telegram.owpengram.DamonProfileConfig.ensureProfileDefaults(); }\n'
+            '    private final boolean newDesign = SharedConfig.profileNewDesign;',
+            1,
+        )
+        text = text.replace(
+            '        return dp(50);',
+            '        return dp(org.telegram.owpengram.DamonProfileConfig.getAvatarRadiusDp(50));',
+            1,
+        )
+        old_avatar_restore = (
+            '            if (shouldDrawBlur) {\n'
+            '                canvas.translate(inset, inset + thisHeight);\n'
+            '                float fraction = !isPulledDown && !blurView.isUsingRenderNode() && avatarsViewPager.getRealPosition() != 0 ? 1f : (1f - blurSizeFraction);\n'
+            '                blurView.draw(canvas, this, thisWidth - inset * 2f, thisHeight - inset * 2f, true, fraction, alpha);\n'
+            '            }\n\n'
+            '            canvas.restore();'
+        )
+        new_avatar_restore = (
+            '            if (shouldDrawBlur) {\n'
+            '                canvas.translate(inset, inset + thisHeight);\n'
+            '                float fraction = !isPulledDown && !blurView.isUsingRenderNode() && avatarsViewPager.getRealPosition() != 0 ? 1f : (1f - blurSizeFraction);\n'
+            '                blurView.draw(canvas, this, thisWidth - inset * 2f, thisHeight - inset * 2f, true, fraction, alpha);\n'
+            '            }\n\n'
+            '            canvas.restore();\n'
+            '            if (r >= AndroidUtilities.dp(36) && blurSizeFraction < 0.15f && !hasStories && newDesign) {\n'
+            '                if (damonRingPaint == null) {\n'
+            '                    damonRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);\n'
+            '                    damonRingPaint.setStyle(Paint.Style.STROKE);\n'
+            '                    damonRingPaint.setStrokeWidth(AndroidUtilities.dpf2(1.5f));\n'
+            '                }\n'
+            '                damonRingPaint.setColor(0x55FFFFFF);\n'
+            '                damonRingPaint.setAlpha((int) (90 * (1f - blurSizeFraction / 0.15f)));\n'
+            '                float ringInset = AndroidUtilities.dpf2(0.8f);\n'
+            '                AndroidUtilities.rectTmp.set(ringInset, ringInset, getMeasuredWidth() - ringInset, getMeasuredHeight() - ringInset);\n'
+            '                canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, damonRingPaint);\n'
+            '            }'
+        )
+        if old_avatar_restore in text:
+            text = text.replace(
+                '        public int getRoundRadiusForExpand() {',
+                '        private Paint damonRingPaint;\n\n        public int getRoundRadiusForExpand() {',
+                1,
+            )
+            text = text.replace(old_avatar_restore, new_avatar_restore, 1)
+
         pa.write_text(text, encoding="utf-8")
-        print("[OK] ProfileActivity.java hooked with exteraGram profile settings + 3D orbit")
+        print("[OK] ProfileActivity.java hooked with exteraGram profile settings + circular avatar ring + 3D orbit")
+
+    # Hook SharedMediaLayout default profile tab setting so it actually applies
+    sml = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java"
+    if sml.is_file():
+        stext = sml.read_text(encoding="utf-8")
+        old_tab_anchor = '        onTabProgress(initialTab);'
+        new_tab_anchor = (
+            '        int _damonTab = org.telegram.owpengram.DamonProfileConfig.getDefaultProfileTab();\n'
+            '        if (_damonTab == 1) {\n'
+            '            this.initialTab = TAB_PHOTOVIDEO;\n'
+            '        } else if (_damonTab == 2) {\n'
+            '            this.initialTab = TAB_FILES;\n'
+            '        } else if (_damonTab == 3) {\n'
+            '            this.initialTab = TAB_LINKS;\n'
+            '        }\n'
+            '        onTabProgress(initialTab);'
+        )
+        if old_tab_anchor in stext and "getDefaultProfileTab()" not in stext:
+            sml.write_text(stext.replace(old_tab_anchor, new_tab_anchor, 1), encoding="utf-8")
+            print("[OK] SharedMediaLayout.java wired to DamonProfileConfig.getDefaultProfileTab()")
 
     # Hook into SettingsActivity.java
     sa = root / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
@@ -998,7 +1119,7 @@ def install_damon_profile_settings(root: Path) -> None:
         old_settings_anchor = '        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));'
         new_settings_anchor = (
             old_settings_anchor + '\n'
-            '        items.add(SettingCell.Factory.of(901, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_account, "Настройки профиля DamonGram", "Скрытие номера, ID/DC, углы аватара"));\n'
+            '        items.add(SettingCell.Factory.of(901, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_account, "Настройки профиля DamonGram", "Круглый профиль, орбита, скрытие номера, ID/DC, вкладка"));\n'
             '        items.add(SettingCell.Factory.of(902, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_chat, "Тема DamonGram", org.telegram.owpengram.DamonProfileConfig.currentThemeDisplayName()));'
         )
         if old_settings_anchor in text and "Factory.of(901," not in text:
@@ -1262,6 +1383,7 @@ def main() -> int:
                 r"(?<!com\.)(?<!org\.telegram\.)OwpenGram",
                 APP_NAME,
                 updated,
+                flags=re.I,
             )
             updated = re.sub(r"\bOpryGram\b", APP_NAME, updated)
             if updated != original:
