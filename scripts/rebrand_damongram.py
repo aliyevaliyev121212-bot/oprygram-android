@@ -1068,7 +1068,7 @@ def install_damon_profile_settings(root: Path) -> None:
             '                blurView.draw(canvas, this, thisWidth - inset * 2f, thisHeight - inset * 2f, true, fraction, alpha);\n'
             '            }\n\n'
             '            canvas.restore();\n'
-            '            if (r >= AndroidUtilities.dp(36) && blurSizeFraction < 0.15f && !hasStories && newDesign) {\n'
+            '            if (r >= AndroidUtilities.dp(36) && blurSizeFraction < 0.15f && !hasStories && org.telegram.messenger.SharedConfig.profileNewDesign) {\n'
             '                if (damonRingPaint == null) {\n'
             '                    damonRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);\n'
             '                    damonRingPaint.setStyle(Paint.Style.STROKE);\n'
