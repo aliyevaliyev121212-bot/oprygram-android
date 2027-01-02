@@ -801,6 +801,109 @@ public final class DamonProfileConfig {
     private static final String KEY_AVATAR_CORNERS = "damon_avatar_corners";
     private static final String KEY_DEFAULT_PROFILE_TAB = "damon_default_profile_tab";
     private static final String KEY_AVATAR_ORBIT = "damon_avatar_orbit";
+    private static final String KEY_TVD_CHAR = "damon_tvd_char";
+    private static final String KEY_TVD_FONT = "damon_tvd_font";
+    private static final String KEY_VAMPIRE_LANG = "damon_vampire_lang";
+
+    private static final String[][] TVD_CHARACTERS = new String[][] {
+        { "🩸", "Damon", "Дэймон Сальваторе" },
+        { "📓", "Stefan", "Стефан Сальваторе" },
+        { "🌹", "Elena", "Елена Гилберт" },
+        { "👑", "Klaus", "Клаус Майклсон" },
+        { "🎩", "Elijah", "Элайджа Майклсон" },
+        { "💎", "Rebekah", "Ребекка Майклсон" },
+        { "🔥", "Kol", "Кол Майклсон" },
+        { "🖤", "Katherine", "Кэтрин Пирс" },
+        { "✨", "Caroline", "Кэролайн Форбс" },
+        { "🕯", "Bonnie", "Бонни Беннет" },
+        { "🎸", "Enzo", "Энзо Сент-Джон" },
+        { "⚡", "Kai", "Кай Паркер" },
+        { "🗡", "Alaric", "Аларик Зальцман" },
+        { "🐺", "Hayley", "Хейли Маршалл" },
+        { "🔮", "Hope", "Хоуп Майклсон" },
+        { "⚜️", "Marcel", "Марсель Жерар" },
+        { "🌙", "Freya", "Фрея Майклсон" },
+        { "🌸", "Davina", "Давина Клэр" },
+        { "⛓", "Tyler", "Тайлер Локвуд" },
+        { "🏹", "Jeremy", "Джереми Гилберт" },
+        { "🛡", "Matt", "Мэтт Донован" },
+        { "💀", "Silas", "Сайлас" },
+        { "🧪", "Qetsiyah", "Кетсия" },
+        { "⚔️", "Mikael", "Майкл" },
+        { "📜", "Finn", "Финн Майклсон" },
+        { "🍸", "Camille", "Камилла О’Коннелл" },
+        { "🦋", "Aurora", "Аврора де Мартель" },
+        { "🐍", "Lucien", "Люсьен Касл" }
+    };
+
+    private static final String[] TVD_FONT_NAMES = new String[] {
+        "Gothic (𝔇𝔞𝔪𝔬𝔫)",
+        "Bold Gothic (𝕯𝖆𝖒𝖔𝖓)",
+        "Bold Script (𝓓𝓪𝓶𝓸𝓷)",
+        "Double-Struck (𝔻𝕒𝕞𝕠𝕟)",
+        "Serif Bold (𝐃𝐚𝐦𝐨𝐧)",
+        "Small Caps (ᴅᴀᴍᴏɴ)"
+    };
+
+    private static final String ASCII_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    private static final String[] TVD_FONT_ALPHABETS = new String[] {
+        "𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷",
+        "𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟",
+        "𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃",
+        "𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫",
+        "𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳",
+        "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"
+    };
+
+    private static final java.util.Map<String, String> VAMPIRE_STRINGS = new java.util.HashMap<>();
+    static {
+        VAMPIRE_STRINGS.put("SavedMessages", "Дневник Стефана");
+        VAMPIRE_STRINGS.put("Contacts", "Клан");
+        VAMPIRE_STRINGS.put("Calls", "Зов крови");
+        VAMPIRE_STRINGS.put("Settings", "Гримуар");
+        VAMPIRE_STRINGS.put("Online", "на охоте");
+        VAMPIRE_STRINGS.put("Offline", "в склепе");
+        VAMPIRE_STRINGS.put("LastSeenRecently", "был(а) в сумерках");
+        VAMPIRE_STRINGS.put("LastSeenJustNow", "только что из тени");
+        VAMPIRE_STRINGS.put("Typing", "пишет кровью...");
+        VAMPIRE_STRINGS.put("TypeMessage", "Шепнуть в тень...");
+        VAMPIRE_STRINGS.put("Message", "Шёпот");
+        VAMPIRE_STRINGS.put("Search", "Поиск по Мистик-Фоллс");
+        VAMPIRE_STRINGS.put("NewGroup", "Собрать ковен");
+        VAMPIRE_STRINGS.put("NewChannel", "Летопись клана");
+        VAMPIRE_STRINGS.put("NewSecretChat", "Клятва на крови");
+        VAMPIRE_STRINGS.put("ArchivedChats", "Старый склеп");
+        VAMPIRE_STRINGS.put("NotificationsAndSounds", "Зов и знаки");
+        VAMPIRE_STRINGS.put("PrivacySettings", "Тайны ковена");
+        VAMPIRE_STRINGS.put("DataSettings", "Архив гримуара");
+        VAMPIRE_STRINGS.put("ChatSettings", "Стиль Мистик-Фоллс");
+        VAMPIRE_STRINGS.put("PowerUsage", "Запас вербены");
+        VAMPIRE_STRINGS.put("SettingsLanguage", "Наречие");
+        VAMPIRE_STRINGS.put("Language", "Наречие");
+        VAMPIRE_STRINGS.put("Send", "Отправить в ночь");
+        VAMPIRE_STRINGS.put("InviteFriends", "Обратить в клан");
+        VAMPIRE_STRINGS.put("MyProfile", "Мой облик");
+        VAMPIRE_STRINGS.put("Profile", "Облик");
+        VAMPIRE_STRINGS.put("EditName", "Имя бессмертного");
+        VAMPIRE_STRINGS.put("Bio", "Клятва / Био");
+        VAMPIRE_STRINGS.put("Username", "Метка");
+        VAMPIRE_STRINGS.put("Phone", "Связь смертных");
+        VAMPIRE_STRINGS.put("SendGift", "Даровать артефакт");
+        VAMPIRE_STRINGS.put("Gifts", "Артефакты");
+        VAMPIRE_STRINGS.put("Gift", "Артефакт");
+        VAMPIRE_STRINGS.put("Stars", "Капли крови");
+        VAMPIRE_STRINGS.put("ChannelSubscribers", "обращённых");
+        VAMPIRE_STRINGS.put("Members", "бессмертных");
+        VAMPIRE_STRINGS.put("LogOut", "Уйти в рассвет");
+        VAMPIRE_STRINGS.put("AddAccount", "Новый сосуд");
+        VAMPIRE_STRINGS.put("MuteNotifications", "Усыпить зов");
+        VAMPIRE_STRINGS.put("UnmuteNotifications", "Пробудить зов");
+        VAMPIRE_STRINGS.put("DeleteChat", "Сжечь на рассвете");
+        VAMPIRE_STRINGS.put("ClearHistory", "Стереть внушением");
+        VAMPIRE_STRINGS.put("PinToTop", "Закрепить ритуалом");
+        VAMPIRE_STRINGS.put("BoostChannel", "Питание клана");
+        VAMPIRE_STRINGS.put("Stories", "Видения");
+    }
 
     private DamonProfileConfig() {}
 
@@ -924,7 +1027,9 @@ public final class DamonProfileConfig {
             "Показывать ID и DC: " + idModes[getShowIdAndDc()],
             "Скругление аватаров: " + cornerModes[getAvatarCornersMode()],
             "Вкладка профиля: " + tabModes[getDefaultProfileTab()],
-            "Тема оформления: " + currentThemeDisplayName()
+            "Тема оформления: " + currentThemeDisplayName(),
+            "Вампирский язык: " + (isVampireLanguageEnabled() ? "Вкл (Мистик-Фоллс)" : "Выкл"),
+            "Тег Дневники Вампира: " + getTvdTagSummary()
         };
         AlertDialog.Builder b = new AlertDialog.Builder(context, resourcesProvider);
         b.setTitle("Настройки профиля DamonGram");
@@ -944,11 +1049,130 @@ public final class DamonProfileConfig {
             } else if (which == 6) {
                 showThemePickerDialog(context, resourcesProvider, onChanged);
                 return;
+            } else if (which == 7) {
+                setVampireLanguageEnabled(!isVampireLanguageEnabled());
+            } else if (which == 8) {
+                showTvdTagPickerDialog(context, resourcesProvider, onChanged);
+                return;
             }
             if (onChanged != null) onChanged.run();
             AndroidUtilities.runOnUIThread(() -> showProfileSettingsDialog(context, resourcesProvider, onChanged), 60);
         });
         b.setPositiveButton("Готово", null);
+        b.show();
+    }
+
+    public static boolean isVampireLanguageEnabled() {
+        return prefs().getBoolean(KEY_VAMPIRE_LANG, false);
+    }
+
+    public static void setVampireLanguageEnabled(boolean value) {
+        prefs().edit().putBoolean(KEY_VAMPIRE_LANG, value).apply();
+        try {
+            org.telegram.messenger.NotificationCenter.getInstance(org.telegram.messenger.UserConfig.selectedAccount)
+                .postNotificationName(org.telegram.messenger.NotificationCenter.reloadInterface);
+        } catch (Throwable ignore) {}
+    }
+
+    public static String applyVampireLanguage(String key, String value) {
+        if (value == null || key == null || !isVampireLanguageEnabled()) {
+            return value;
+        }
+        String mapped = VAMPIRE_STRINGS.get(key);
+        return mapped != null ? mapped : value;
+    }
+
+    public static int getTvdCharIndex() {
+        return prefs().getInt(KEY_TVD_CHAR, -1);
+    }
+
+    public static void setTvdCharIndex(int idx) {
+        prefs().edit().putInt(KEY_TVD_CHAR, idx).apply();
+    }
+
+    public static int getTvdFont() {
+        int idx = prefs().getInt(KEY_TVD_FONT, 0);
+        if (idx < 0 || idx >= TVD_FONT_ALPHABETS.length) return 0;
+        return idx;
+    }
+
+    public static void setTvdFont(int idx) {
+        prefs().edit().putInt(KEY_TVD_FONT, Math.max(0, Math.min(idx, TVD_FONT_ALPHABETS.length - 1))).apply();
+    }
+
+    public static String stylizeAscii(String input, int fontIdx) {
+        if (input == null || input.isEmpty()) return "";
+        String palette = TVD_FONT_ALPHABETS[Math.max(0, Math.min(fontIdx, TVD_FONT_ALPHABETS.length - 1))];
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            int idx = ASCII_ALPHA.indexOf(c);
+            if (idx >= 0) {
+                int cp = palette.codePointAt(palette.offsetByCodePoints(0, idx));
+                sb.appendCodePoint(cp);
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
+    public static String getFormattedTvdTag() {
+        int charIdx = getTvdCharIndex();
+        if (charIdx < 0 || charIdx >= TVD_CHARACTERS.length) return "";
+        int fontIdx = getTvdFont();
+        return TVD_CHARACTERS[charIdx][0] + " " + stylizeAscii(TVD_CHARACTERS[charIdx][1], fontIdx);
+    }
+
+    public static String getTvdTagSummary() {
+        String tag = getFormattedTvdTag();
+        return tag.isEmpty() ? "Выкл (выбрать персонажа TVD / Originals)" : tag + " · " + TVD_FONT_NAMES[getTvdFont()];
+    }
+
+    public static void showTvdTagPickerDialog(Context context, Theme.ResourcesProvider resourcesProvider, Runnable onChanged) {
+        int fontIdx = getTvdFont();
+        String currentTag = getFormattedTvdTag();
+        final int headerCount = 3;
+        final String[] items = new String[headerCount + TVD_CHARACTERS.length];
+        items[0] = "🎨 Шрифт: " + TVD_FONT_NAMES[fontIdx] + " (нажми сменить)";
+        items[1] = currentTag.isEmpty() ? "📋 Скопировать тег (сначала выбери персонажа)" : "📋 Скопировать: " + currentTag;
+        items[2] = "🚫 Убрать тег (Выкл)";
+        for (int i = 0; i < TVD_CHARACTERS.length; i++) {
+            String styled = TVD_CHARACTERS[i][0] + " " + stylizeAscii(TVD_CHARACTERS[i][1], fontIdx);
+            String mark = (i == getTvdCharIndex()) ? " ✓" : "";
+            items[headerCount + i] = styled + " — " + TVD_CHARACTERS[i][2] + mark;
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(context, resourcesProvider);
+        b.setTitle("Теги Дневники Вампира & Originals");
+        b.setItems(items, (d, which) -> {
+            if (which == 0) {
+                setTvdFont((fontIdx + 1) % TVD_FONT_NAMES.length);
+                if (onChanged != null) onChanged.run();
+                AndroidUtilities.runOnUIThread(() -> showTvdTagPickerDialog(context, resourcesProvider, onChanged), 60);
+                return;
+            } else if (which == 1) {
+                if (!currentTag.isEmpty()) {
+                    AndroidUtilities.addToClipboard(currentTag);
+                    android.widget.Toast.makeText(context, "Тег скопирован: " + currentTag, android.widget.Toast.LENGTH_SHORT).show();
+                }
+                return;
+            } else if (which == 2) {
+                setTvdCharIndex(-1);
+                if (onChanged != null) onChanged.run();
+                return;
+            }
+            int charIdx = which - headerCount;
+            setTvdCharIndex(charIdx);
+            String chosen = getFormattedTvdTag();
+            AndroidUtilities.addToClipboard(chosen);
+            android.widget.Toast.makeText(context, "Выбран и скопирован: " + chosen, android.widget.Toast.LENGTH_SHORT).show();
+            try {
+                org.telegram.messenger.NotificationCenter.getInstance(org.telegram.messenger.UserConfig.selectedAccount)
+                    .postNotificationName(org.telegram.messenger.NotificationCenter.reloadInterface);
+            } catch (Throwable ignore) {}
+            if (onChanged != null) onChanged.run();
+        });
+        b.setPositiveButton("Закрыть", null);
         b.show();
     }
 }
@@ -1089,8 +1313,22 @@ def install_damon_profile_settings(root: Path) -> None:
             )
             text = text.replace(old_avatar_restore, new_avatar_restore, 1)
 
+        old_tvd_name = '                nameTextView.setText(newString);'
+        new_tvd_name = (
+            '                CharSequence _tvdDisplayName = newString;\n'
+            '                if (myProfile) {\n'
+            '                    String _tvdTag = org.telegram.owpengram.DamonProfileConfig.getFormattedTvdTag();\n'
+            '                    if (!_tvdTag.isEmpty()) {\n'
+            '                        _tvdDisplayName = android.text.TextUtils.concat(newString, " · ", _tvdTag);\n'
+            '                    }\n'
+            '                }\n'
+            '                nameTextView.setText(_tvdDisplayName);'
+        )
+        if old_tvd_name in text and "_tvdDisplayName" not in text:
+            text = text.replace(old_tvd_name, new_tvd_name, 1)
+
         pa.write_text(text, encoding="utf-8")
-        print("[OK] ProfileActivity.java hooked with exteraGram profile settings + circular avatar ring + 3D orbit")
+        print("[OK] ProfileActivity.java hooked with exteraGram profile settings + circular avatar ring + 3D orbit + TVD tag")
 
     # Hook SharedMediaLayout default profile tab setting so it actually applies
     sml = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java"
@@ -1120,7 +1358,9 @@ def install_damon_profile_settings(root: Path) -> None:
         new_settings_anchor = (
             old_settings_anchor + '\n'
             '        items.add(SettingCell.Factory.of(901, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_account, "Настройки профиля DamonGram", "Круглый профиль, орбита, скрытие номера, ID/DC, вкладка"));\n'
-            '        items.add(SettingCell.Factory.of(902, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_chat, "Тема DamonGram", org.telegram.owpengram.DamonProfileConfig.currentThemeDisplayName()));'
+            '        items.add(SettingCell.Factory.of(902, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_chat, "Тема DamonGram", org.telegram.owpengram.DamonProfileConfig.currentThemeDisplayName()));\n'
+            '        items.add(SettingCell.Factory.of(903, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_language, "Вампирский язык", org.telegram.owpengram.DamonProfileConfig.isVampireLanguageEnabled() ? "Вкл (Мистик-Фоллс)" : "Выкл"));\n'
+            '        items.add(SettingCell.Factory.of(904, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_account, "Теги Дневники Вампира", org.telegram.owpengram.DamonProfileConfig.getTvdTagSummary()));'
         )
         if old_settings_anchor in text and "Factory.of(901," not in text:
             text = text.replace(old_settings_anchor, new_settings_anchor, 1)
@@ -1141,13 +1381,48 @@ def install_damon_profile_settings(root: Path) -> None:
             '                        if (listView != null && listView.adapter != null) listView.adapter.update(true);\n'
             '                    });\n'
             '                }\n'
+            '                break;\n'
+            '            case 903:\n'
+            '                org.telegram.owpengram.DamonProfileConfig.setVampireLanguageEnabled(!org.telegram.owpengram.DamonProfileConfig.isVampireLanguageEnabled());\n'
+            '                if (listView != null && listView.adapter != null) listView.adapter.update(true);\n'
+            '                break;\n'
+            '            case 904:\n'
+            '                if (getParentActivity() != null) {\n'
+            '                    org.telegram.owpengram.DamonProfileConfig.showTvdTagPickerDialog(getParentActivity(), getResourceProvider(), () -> {\n'
+            '                        if (listView != null && listView.adapter != null) listView.adapter.update(true);\n'
+            '                    });\n'
+            '                }\n'
             '                break;'
         )
         if old_switch_anchor in text and "case 901:" not in text:
             text = text.replace(old_switch_anchor, new_switch_anchor, 1)
 
         sa.write_text(text, encoding="utf-8")
-        print("[OK] SettingsActivity.java hooked with DamonGram profile settings & theme switcher")
+        print("[OK] SettingsActivity.java hooked with DamonGram profile settings, theme switcher, Vampire language & TVD tags")
+
+    lc = root / "TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java"
+    if lc.is_file():
+        ltext = lc.read_text(encoding="utf-8")
+        old_brand = (
+            '        final String brand = OwpengramServers.brandNameForAccount(UserConfig.selectedAccount);\n'
+            '        if (brand == null) {\n'
+            '            return value;\n'
+            '        }\n'
+            '        return OwpengramServers.brandAppText(brand, key, res, value, owpengramPaidProductLabelsToBrand());'
+        )
+        new_brand = (
+            '        final String brand = OwpengramServers.brandNameForAccount(UserConfig.selectedAccount);\n'
+            '        String out = brand == null ? value : OwpengramServers.brandAppText(brand, key, res, value, owpengramPaidProductLabelsToBrand());\n'
+            '        return org.telegram.owpengram.DamonProfileConfig.applyVampireLanguage(key, out);'
+        )
+        if old_brand in ltext and "applyVampireLanguage" not in ltext:
+            ltext = ltext.replace(old_brand, new_brand, 1)
+            lc.write_text(ltext, encoding="utf-8")
+            print("[OK] LocaleController.java hooked with Vampire Language")
+        elif "applyVampireLanguage" in ltext:
+            print("[OK] LocaleController.java already has Vampire Language hook")
+        else:
+            print("[WARN] LocaleController.java owpengramBrand anchor not found")
 
 
 def install_avatar_orbit(root: Path) -> None:
