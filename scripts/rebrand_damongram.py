@@ -1139,24 +1139,7 @@ def install_avatar_orbit(root: Path) -> None:
         )
         text = text.replace(old_bubble_emoji, new_bubble_emoji, 1)
 
-        # 4. Populate decorative DamonGram 3D orbit bubbles when server hasn't sent pinned gifts yet
-        old_update_after_list = (
-            "        boolean changed = false;"
-        )
-        new_update_after_list = (
-            "        if (gifts.isEmpty() && dialogId >= 0 && org.telegram.owpengram.DamonProfileConfig.isAvatarOrbitEnabled()) {\n"
-            "            final int[] colors = new int[] { 0xFFD91638, 0xFF8B5CF6, 0xFFEAB308, 0xFFEC4899, 0xFF38BDF8, 0xFFF43F5E };\n"
-            "            final int[] edges = new int[] { 0xFF4C0519, 0xFF2E1065, 0xFF713F12, 0xFF500724, 0xFF0C4A6E, 0xFF881337 };\n"
-            "            final String[] symbols = new String[] { \"🩸\", \"🦇\", \"💎\", \"👑\", \"🌹\", \"✨\" };\n"
-            "            maxCount = Math.max(maxCount, symbols.length);\n"
-            "            for (int i = 0; i < symbols.length; i++) {\n"
-            "                gifts.add(new Gift(-100L - i, colors[i], edges[i], symbols[i]));\n"
-            "            }\n"
-            "        }\n\n"
-            "        boolean changed = false;"
-        )
-        assert old_update_after_list in text
-        text = text.replace(old_update_after_list, new_update_after_list, 1)
+        # 4. Keep 3D orbit bubbles exclusively for real pinned NFT gifts (no fake bubbles on empty accounts)
 
         old_make_emoji = (
             "                if (g.document != null) {\n"
