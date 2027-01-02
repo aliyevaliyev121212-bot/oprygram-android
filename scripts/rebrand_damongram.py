@@ -1421,11 +1421,113 @@ def main() -> int:
                 f"private static final int    DEFAULT_PORT = {DEFAULT_SERVER_PORT};",
                 text,
             )
+        if "DAMON_ENDPOINT_URL" not in text:
+            live_helpers = '''
+    private static final String KEY_LIVE_HOST = "live_damon_host";
+    private static final String KEY_LIVE_PORT = "live_damon_port";
+    private static final String DAMON_ENDPOINT_URL = "https://oprygram-server.onrender.com/api/damongram-endpoint";
+    private static volatile long lastEndpointRefreshMs = 0L;
+    private static volatile boolean endpointRefreshRunning = false;
+
+    private static String getLiveHost() {
+        try {
+            String h = getPrefs().getString(KEY_LIVE_HOST, DEFAULT_HOST);
+            return TextUtils.isEmpty(h) ? DEFAULT_HOST : h.trim();
+        } catch (Throwable ignored) {
+            return DEFAULT_HOST;
+        }
+    }
+
+    private static int getLivePort() {
+        try {
+            int p = getPrefs().getInt(KEY_LIVE_PORT, DEFAULT_PORT);
+            return (p > 0 && p <= 65535) ? p : DEFAULT_PORT;
+        } catch (Throwable ignored) {
+            return DEFAULT_PORT;
+        }
+    }
+
+    public static void refreshLiveEndpointAsync(boolean force) {
+        long now = System.currentTimeMillis();
+        if (!force && (endpointRefreshRunning || (now - lastEndpointRefreshMs) < 20_000L)) {
+            return;
+        }
+        endpointRefreshRunning = true;
+        lastEndpointRefreshMs = now;
+        new Thread(() -> {
+            java.net.HttpURLConnection conn = null;
+            try {
+                java.net.URL url = new java.net.URL(DAMON_ENDPOINT_URL);
+                conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(4500);
+                conn.setReadTimeout(4500);
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                if (conn.getResponseCode() == 200) {
+                    java.io.BufferedReader br = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(conn.getInputStream(), "UTF-8")
+                    );
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    JSONObject obj = new JSONObject(sb.toString());
+                    String newHost = obj.optString("host", "").trim();
+                    int newPort = obj.optInt("port", 0);
+                    if (!TextUtils.isEmpty(newHost) && newPort > 0 && newPort <= 65535) {
+                        String curHost = getLiveHost();
+                        int curPort = getLivePort();
+                        if (!newHost.equals(curHost) || newPort != curPort) {
+                            getPrefs().edit()
+                                .putString(KEY_LIVE_HOST, newHost)
+                                .putInt(KEY_LIVE_PORT, newPort)
+                                .apply();
+                            AndroidUtilities.runOnUIThread(() -> {
+                                OwpengramServer updated = owpengramServer();
+                                for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                                    if (ID_OWPENGRAM.equals(getServerIdForAccount(a))) {
+                                        applyServerToAccount(updated, a, false);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                endpointRefreshRunning = false;
+                if (conn != null) {
+                    try { conn.disconnect(); } catch (Throwable ignored) {}
+                }
+            }
+        }, "DamonEndpointSync").start();
+    }
+'''
+            text = text.replace(
+                "    private static final String DEFAULT_HOST =",
+                live_helpers + "\n    private static final String DEFAULT_HOST =",
+            )
+            text = text.replace(
+                "        s.host               = DEFAULT_HOST;\n        s.port               = DEFAULT_PORT;",
+                "        s.host               = getLiveHost();\n        s.port               = getLivePort();",
+            )
+            text = text.replace(
+                "    public static void applyStoredServerToAccount(int accountNum) {\n",
+                "    public static void applyStoredServerToAccount(int accountNum) {\n        refreshLiveEndpointAsync(false);\n",
+            )
         return text
 
     patch_file(
         root / "TMessagesProj/src/main/java/org/telegram/owpengram/OwpengramServers.java",
         patch_servers,
+    )
+
+    patch_file(
+        root / "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java",
+        lambda t: t.replace(
+            "SimBindController.onAppForeground();",
+            "SimBindController.onAppForeground();\n                    OwpengramServers.refreshLiveEndpointAsync(false);",
+        ) if "OwpengramServers.refreshLiveEndpointAsync" not in t else t,
     )
 
     # 6. Folder / display strings in ChatAttachAlertDocumentLayout & Media/File helpers
