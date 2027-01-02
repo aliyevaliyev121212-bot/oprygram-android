@@ -1684,6 +1684,33 @@ def main() -> int:
         text = text.replace('s.name               = "OwpenGram";', f's.name               = "{APP_NAME}";')
         text = text.replace('s.description        = "This is a test OwpenGram server.";', f's.description        = "{APP_NAME} (@{APP_HANDLE}) server";')
         text = text.replace('"OwpenGram"', f'"{APP_NAME}"')
+        upstream_rsa_block = (
+            '    static final String OWPENGRAM_RSA_KEY =\n'
+            '        "-----BEGIN RSA PUBLIC KEY-----\\n" +\n'
+            '        "MIIBCgKCAQEAxUi0fsjiop7kTI+c+ATHwIs+XPcircj9WL/tNASH45/phiIvxhPU\\n" +\n'
+            '        "z4T6OgUfDVpQEC8SWCuq77aZAhnpZ0rfQ+h6vEv7X970wIAPT/hbyzekyWEFmH5Q\\n" +\n'
+            '        "RxSPrOMKF/V0wuTOVJcoHZW5r5cK7xsVe/otdYdOgt67kITS7pqoO1BlstRuOEHL\\n" +\n'
+            '        "jhaJ/40dXocrWpDQlJP2TZFwk5JF1Pbx/2mLr/asQapc/qbQP82b+iDLW8QIBT0f\\n" +\n'
+            '        "+xi4Js4k7Qo9kZSuUHUCDzmJt6Z0USBxxp/tSZRVjWRaT9ORDrdyfb/mKFSt9BtC\\n" +\n'
+            '        "B5VRJ1e0q7P/9/w21T0p9uV3eNXhnPnLFQIDAQAB\\n" +\n'
+            '        "-----END RSA PUBLIC KEY-----";'
+        )
+        damon_rsa_block = (
+            '    static final String OWPENGRAM_RSA_KEY =\n'
+            '        "-----BEGIN RSA PUBLIC KEY-----\\n" +\n'
+            '        "MIIBCgKCAQEA30KKyCjz/0A2ecx2GBl1IpWdwa4Kp9i1Z/OjP86uZfT2fgB/80j7\\n" +\n'
+            '        "4NL6JewE8VuLhnHy82QOZe3PUGolpzgOFVLarkE3ddGIafe5Dkrv7f1lJN40SVB9\\n" +\n'
+            '        "t3q2mxTm2lR2uYQEuuCZaUiOrIl9alWzHSwuOgqqGZirre6Qe/eifLGSeqW4NYi+\\n" +\n'
+            '        "zaAt0DzebCWEiGlndPWBvUXsukvu0C+Ro820ytOwsVRKp6xx1qNJAav9yeu54l5d\\n" +\n'
+            '        "9nXojMVwJlw8TTXdk+5MoswIqOD1UyUHyaG6sG4bYSS6FAnpU/KepOrl9NGGaa3H\\n" +\n'
+            '        "KCIb+Qtiq3BrzKvnSQ/3UI8l0PifRiFeewIDAQAB\\n" +\n'
+            '        "-----END RSA PUBLIC KEY-----";'
+        )
+        text = text.replace(upstream_rsa_block, damon_rsa_block)
+        text = text.replace(
+            '        s.multiDc            = false;\n        s.mainDcId           = 1;',
+            '        s.multiDc            = false;\n        s.mainDcId           = 2;',
+        )
         if DEFAULT_SERVER_HOST:
             text = re.sub(
                 r'private static final String DEFAULT_HOST = "[^"]*";',
@@ -1757,11 +1784,32 @@ def main() -> int:
                                 .putString(KEY_LIVE_HOST, newHost)
                                 .putInt(KEY_LIVE_PORT, newPort)
                                 .apply();
+                            List<OwpengramServer> customs = loadCustomServers();
+                            boolean customChanged = false;
+                            for (OwpengramServer cs : customs) {
+                                if (!cs.isTelegram && (!newHost.equals(cs.host) || cs.port != newPort)) {
+                                    cs.host = newHost;
+                                    cs.port = newPort;
+                                    cs.mainDcId = 2;
+                                    cs.rsaPublicKey = OWPENGRAM_RSA_KEY;
+                                    cs.rsaKeyFingerprint = OWPENGRAM_RSA_FINGERPRINT;
+                                    customChanged = true;
+                                }
+                            }
+                            if (customChanged) {
+                                saveCustomServers(customs);
+                            }
                             AndroidUtilities.runOnUIThread(() -> {
                                 OwpengramServer updated = owpengramServer();
                                 for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                                    if (ID_OWPENGRAM.equals(getServerIdForAccount(a))) {
+                                    String sid = getServerIdForAccount(a);
+                                    if (ID_OWPENGRAM.equals(sid)) {
                                         applyServerToAccount(updated, a, false);
+                                    } else if (sid != null) {
+                                        OwpengramServer bound = getServerById(sid);
+                                        if (bound != null && !bound.isTelegram) {
+                                            applyServerToAccount(bound, a, false);
+                                        }
                                     }
                                 }
                             });
@@ -1799,10 +1847,17 @@ def main() -> int:
 
     patch_file(
         root / "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java",
-        lambda t: t.replace(
-            "SimBindController.onAppForeground();",
-            "SimBindController.onAppForeground();\n                    OwpengramServers.refreshLiveEndpointAsync(false);",
-        ) if "OwpengramServers.refreshLiveEndpointAsync" not in t else t,
+        lambda t: (
+            t.replace(
+                "SimBindController.onAppForeground();",
+                "SimBindController.onAppForeground();\n                    OwpengramServers.refreshLiveEndpointAsync(false);",
+            ).replace(
+                "            OwpengramServers.applyStoredServerToAccount(a);\n",
+                "            OwpengramServers.applyStoredServerToAccount(a);\n            if (a == 0) OwpengramServers.refreshLiveEndpointAsync(true);\n",
+            )
+            if "OwpengramServers.refreshLiveEndpointAsync" not in t
+            else t
+        ),
     )
 
     # 6. Folder / display strings in ChatAttachAlertDocumentLayout & Media/File helpers
