@@ -787,10 +787,13 @@ DAMON_PROFILE_CONFIG_JAVA = """package org.telegram.owpengram;
 import android.content.Context;
 import android.content.SharedPreferences;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Настройки профиля DamonGram, адаптированные из exteraGram (https://github.com/exteraSquad/exteraGram, GPL-3.0).
@@ -855,20 +858,30 @@ public final class DamonProfileConfig {
         "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"
     };
 
+    private static final ConcurrentHashMap<Integer, String> RES_KEY_CACHE = new ConcurrentHashMap<>();
     private static final java.util.Map<String, String> VAMPIRE_STRINGS = new java.util.HashMap<>();
+    private static final java.util.Map<String, String> VAMPIRE_TEXT_FALLBACKS = new java.util.HashMap<>();
     static {
         VAMPIRE_STRINGS.put("SavedMessages", "Дневник Стефана");
         VAMPIRE_STRINGS.put("Contacts", "Клан");
         VAMPIRE_STRINGS.put("Calls", "Зов крови");
         VAMPIRE_STRINGS.put("Settings", "Гримуар");
+        VAMPIRE_STRINGS.put("AllChats", "Весь ковен");
+        VAMPIRE_STRINGS.put("Chats", "Ковен");
+        VAMPIRE_STRINGS.put("Folders", "Круги крови");
+        VAMPIRE_STRINGS.put("ChatFolders", "Круги крови");
         VAMPIRE_STRINGS.put("Online", "на охоте");
         VAMPIRE_STRINGS.put("Offline", "в склепе");
         VAMPIRE_STRINGS.put("LastSeenRecently", "был(а) в сумерках");
         VAMPIRE_STRINGS.put("LastSeenJustNow", "только что из тени");
+        VAMPIRE_STRINGS.put("LastSeenNow", "только что из тени");
         VAMPIRE_STRINGS.put("Typing", "пишет кровью...");
         VAMPIRE_STRINGS.put("TypeMessage", "Шепнуть в тень...");
         VAMPIRE_STRINGS.put("Message", "Шёпот");
         VAMPIRE_STRINGS.put("Search", "Поиск по Мистик-Фоллс");
+        VAMPIRE_STRINGS.put("SearchChats", "Искать в тенях...");
+        VAMPIRE_STRINGS.put("SearchGlobal", "Хроники ночи");
+        VAMPIRE_STRINGS.put("NewMessageTitle", "Новый шёпот");
         VAMPIRE_STRINGS.put("NewGroup", "Собрать ковен");
         VAMPIRE_STRINGS.put("NewChannel", "Летопись клана");
         VAMPIRE_STRINGS.put("NewSecretChat", "Клятва на крови");
@@ -876,33 +889,115 @@ public final class DamonProfileConfig {
         VAMPIRE_STRINGS.put("NotificationsAndSounds", "Зов и знаки");
         VAMPIRE_STRINGS.put("PrivacySettings", "Тайны ковена");
         VAMPIRE_STRINGS.put("DataSettings", "Архив гримуара");
-        VAMPIRE_STRINGS.put("ChatSettings", "Стиль Мистик-Фоллс");
+        VAMPIRE_STRINGS.put("ChatSettings", "Облик свитков");
+        VAMPIRE_STRINGS.put("Appearance", "Облик Мистик-Фоллс");
+        VAMPIRE_STRINGS.put("Theme", "Покров ночи");
         VAMPIRE_STRINGS.put("PowerUsage", "Запас вербены");
+        VAMPIRE_STRINGS.put("Devices", "Сосуды");
         VAMPIRE_STRINGS.put("SettingsLanguage", "Наречие");
         VAMPIRE_STRINGS.put("Language", "Наречие");
         VAMPIRE_STRINGS.put("Send", "Отправить в ночь");
+        VAMPIRE_STRINGS.put("SendMessage", "Прошептать");
+        VAMPIRE_STRINGS.put("Reply", "Откликнуться");
+        VAMPIRE_STRINGS.put("Forward", "Передать по крови");
+        VAMPIRE_STRINGS.put("Copy", "Переписать");
+        VAMPIRE_STRINGS.put("Delete", "Сжечь");
+        VAMPIRE_STRINGS.put("Edit", "Переписать");
+        VAMPIRE_STRINGS.put("Save", "Запечатать");
+        VAMPIRE_STRINGS.put("Done", "Свершилось");
+        VAMPIRE_STRINGS.put("Cancel", "Отречься");
+        VAMPIRE_STRINGS.put("OK", "Клянусь");
+        VAMPIRE_STRINGS.put("Pin", "Приковать");
+        VAMPIRE_STRINGS.put("Unpin", "Освободить");
+        VAMPIRE_STRINGS.put("PinToTop", "Закрепить ритуалом");
+        VAMPIRE_STRINGS.put("UnpinFromTop", "Снять ритуал");
         VAMPIRE_STRINGS.put("InviteFriends", "Обратить в клан");
         VAMPIRE_STRINGS.put("MyProfile", "Мой облик");
         VAMPIRE_STRINGS.put("Profile", "Облик");
+        VAMPIRE_STRINGS.put("Account", "Душа бессмертного");
         VAMPIRE_STRINGS.put("EditName", "Имя бессмертного");
+        VAMPIRE_STRINGS.put("EditProfile", "Изменить облик");
         VAMPIRE_STRINGS.put("Bio", "Клятва / Био");
-        VAMPIRE_STRINGS.put("Username", "Метка");
+        VAMPIRE_STRINGS.put("UserBio", "Клятва / Био");
+        VAMPIRE_STRINGS.put("Username", "Метка клана");
         VAMPIRE_STRINGS.put("Phone", "Связь смертных");
+        VAMPIRE_STRINGS.put("PhoneMobile", "Связь смертных");
+        VAMPIRE_STRINGS.put("AnonymousNumber", "Теневой номер +888");
         VAMPIRE_STRINGS.put("SendGift", "Даровать артефакт");
         VAMPIRE_STRINGS.put("Gifts", "Артефакты");
         VAMPIRE_STRINGS.put("Gift", "Артефакт");
+        VAMPIRE_STRINGS.put("StarGifts", "Тёмные артефакты");
         VAMPIRE_STRINGS.put("Stars", "Капли крови");
+        VAMPIRE_STRINGS.put("TelegramStars", "Кровь DamonGram");
         VAMPIRE_STRINGS.put("ChannelSubscribers", "обращённых");
         VAMPIRE_STRINGS.put("Members", "бессмертных");
         VAMPIRE_STRINGS.put("LogOut", "Уйти в рассвет");
         VAMPIRE_STRINGS.put("AddAccount", "Новый сосуд");
         VAMPIRE_STRINGS.put("MuteNotifications", "Усыпить зов");
         VAMPIRE_STRINGS.put("UnmuteNotifications", "Пробудить зов");
+        VAMPIRE_STRINGS.put("ChatsMute", "Усыпить зов");
+        VAMPIRE_STRINGS.put("ChatsUnmute", "Пробудить зов");
         VAMPIRE_STRINGS.put("DeleteChat", "Сжечь на рассвете");
         VAMPIRE_STRINGS.put("ClearHistory", "Стереть внушением");
-        VAMPIRE_STRINGS.put("PinToTop", "Закрепить ритуалом");
         VAMPIRE_STRINGS.put("BoostChannel", "Питание клана");
         VAMPIRE_STRINGS.put("Stories", "Видения");
+        VAMPIRE_STRINGS.put("MyStories", "Мои видения");
+        VAMPIRE_STRINGS.put("StickersAndEmoji", "Печати и руны");
+        VAMPIRE_STRINGS.put("Reactions", "Отклики крови");
+        VAMPIRE_STRINGS.put("AskAQuestion", "Спросить ведьму");
+        VAMPIRE_STRINGS.put("TelegramFAQ", "Кодекс Древних");
+        VAMPIRE_STRINGS.put("TelegramFeatures", "Силы DamonGram");
+        VAMPIRE_STRINGS.put("ShortToday", "этой ночью");
+        VAMPIRE_STRINGS.put("Yesterday", "прошлым закатом");
+        VAMPIRE_STRINGS.put("ShortNow", "мгновение назад");
+        VAMPIRE_STRINGS.put("OpenProfile", "Увидеть облик");
+        VAMPIRE_STRINGS.put("Connecting", "Пробуждение...");
+        VAMPIRE_STRINGS.put("Updating", "Заклинание связи...");
+        VAMPIRE_STRINGS.put("WaitingForNetwork", "Поиск лунного сигнала...");
+        VAMPIRE_STRINGS.put("NoMessages", "В этом склепе ещё тихо...");
+
+        VAMPIRE_TEXT_FALLBACKS.put("settings", "Гримуар");
+        VAMPIRE_TEXT_FALLBACKS.put("настройки", "Гримуар");
+        VAMPIRE_TEXT_FALLBACKS.put("saved messages", "Дневник Стефана");
+        VAMPIRE_TEXT_FALLBACKS.put("избранное", "Дневник Стефана");
+        VAMPIRE_TEXT_FALLBACKS.put("contacts", "Клан");
+        VAMPIRE_TEXT_FALLBACKS.put("контакты", "Клан");
+        VAMPIRE_TEXT_FALLBACKS.put("calls", "Зов крови");
+        VAMPIRE_TEXT_FALLBACKS.put("звонки", "Зов крови");
+        VAMPIRE_TEXT_FALLBACKS.put("online", "на охоте");
+        VAMPIRE_TEXT_FALLBACKS.put("в сети", "на охоте");
+        VAMPIRE_TEXT_FALLBACKS.put("offline", "в склепе");
+        VAMPIRE_TEXT_FALLBACKS.put("не в сети", "в склепе");
+        VAMPIRE_TEXT_FALLBACKS.put("typing...", "пишет кровью...");
+        VAMPIRE_TEXT_FALLBACKS.put("печатает...", "пишет кровью...");
+        VAMPIRE_TEXT_FALLBACKS.put("message", "Шёпот");
+        VAMPIRE_TEXT_FALLBACKS.put("сообщение", "Шёпот");
+        VAMPIRE_TEXT_FALLBACKS.put("search", "Поиск по Мистик-Фоллс");
+        VAMPIRE_TEXT_FALLBACKS.put("поиск", "Поиск по Мистик-Фоллс");
+        VAMPIRE_TEXT_FALLBACKS.put("all chats", "Весь ковен");
+        VAMPIRE_TEXT_FALLBACKS.put("все чаты", "Весь ковен");
+        VAMPIRE_TEXT_FALLBACKS.put("chats", "Ковен");
+        VAMPIRE_TEXT_FALLBACKS.put("чаты", "Ковен");
+        VAMPIRE_TEXT_FALLBACKS.put("my profile", "Мой облик");
+        VAMPIRE_TEXT_FALLBACKS.put("мой профиль", "Мой облик");
+        VAMPIRE_TEXT_FALLBACKS.put("notifications and sounds", "Зов и знаки");
+        VAMPIRE_TEXT_FALLBACKS.put("уведомления и звуки", "Зов и знаки");
+        VAMPIRE_TEXT_FALLBACKS.put("privacy and security", "Тайны ковена");
+        VAMPIRE_TEXT_FALLBACKS.put("конфиденциальность", "Тайны ковена");
+        VAMPIRE_TEXT_FALLBACKS.put("data and storage", "Архив гримуара");
+        VAMPIRE_TEXT_FALLBACKS.put("данные и память", "Архив гримуара");
+        VAMPIRE_TEXT_FALLBACKS.put("chat settings", "Облик свитков");
+        VAMPIRE_TEXT_FALLBACKS.put("настройки чатов", "Облик свитков");
+        VAMPIRE_TEXT_FALLBACKS.put("language", "Наречие");
+        VAMPIRE_TEXT_FALLBACKS.put("язык", "Наречие");
+        VAMPIRE_TEXT_FALLBACKS.put("devices", "Сосуды");
+        VAMPIRE_TEXT_FALLBACKS.put("устройства", "Сосуды");
+        VAMPIRE_TEXT_FALLBACKS.put("gifts", "Артефакты");
+        VAMPIRE_TEXT_FALLBACKS.put("подарки", "Артефакты");
+        VAMPIRE_TEXT_FALLBACKS.put("last seen recently", "был(а) в сумерках");
+        VAMPIRE_TEXT_FALLBACKS.put("был(а) недавно", "был(а) в сумерках");
+        VAMPIRE_TEXT_FALLBACKS.put("last seen just now", "только что из тени");
+        VAMPIRE_TEXT_FALLBACKS.put("был(а) только что", "только что из тени");
     }
 
     private DamonProfileConfig() {}
@@ -1068,18 +1163,41 @@ public final class DamonProfileConfig {
 
     public static void setVampireLanguageEnabled(boolean value) {
         prefs().edit().putBoolean(KEY_VAMPIRE_LANG, value).apply();
-        try {
-            org.telegram.messenger.NotificationCenter.getInstance(org.telegram.messenger.UserConfig.selectedAccount)
-                .postNotificationName(org.telegram.messenger.NotificationCenter.reloadInterface);
-        } catch (Throwable ignore) {}
+        AndroidUtilities.runOnUIThread(() -> {
+            try {
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface);
+                NotificationCenter.getInstance(org.telegram.messenger.UserConfig.selectedAccount)
+                    .postNotificationName(NotificationCenter.reloadInterface);
+            } catch (Throwable ignore) {}
+        });
+    }
+
+    public static String applyVampireLanguage(String key, int res, String value) {
+        if (value == null || !isVampireLanguageEnabled()) {
+            return value;
+        }
+        String effectiveKey = key;
+        if ((effectiveKey == null || effectiveKey.isEmpty()) && res != 0) {
+            effectiveKey = RES_KEY_CACHE.get(res);
+            if (effectiveKey == null && ApplicationLoader.applicationContext != null) {
+                try {
+                    effectiveKey = ApplicationLoader.applicationContext.getResources().getResourceEntryName(res);
+                } catch (Throwable ignore) {
+                    effectiveKey = "";
+                }
+                RES_KEY_CACHE.putIfAbsent(res, effectiveKey);
+            }
+        }
+        if (effectiveKey != null && !effectiveKey.isEmpty()) {
+            String mapped = VAMPIRE_STRINGS.get(effectiveKey);
+            if (mapped != null) return mapped;
+        }
+        String fb = VAMPIRE_TEXT_FALLBACKS.get(value.trim().toLowerCase(Locale.ROOT));
+        return fb != null ? fb : value;
     }
 
     public static String applyVampireLanguage(String key, String value) {
-        if (value == null || key == null || !isVampireLanguageEnabled()) {
-            return value;
-        }
-        String mapped = VAMPIRE_STRINGS.get(key);
-        return mapped != null ? mapped : value;
+        return applyVampireLanguage(key, 0, value);
     }
 
     public static int getTvdCharIndex() {
@@ -1273,10 +1391,52 @@ def install_damon_profile_settings(root: Path) -> None:
             1,
         )
         text = text.replace(
-            '        return dp(50);',
-            '        return dp(org.telegram.owpengram.DamonProfileConfig.getAvatarRadiusDp(50));',
+            '        if (!expandPhoto) {\n'
+            '            expandPhoto = arguments.getBoolean("expandPhoto", false);',
+            '        if (!expandPhoto && org.telegram.owpengram.DamonProfileConfig.getAvatarCornersMode() != 0) {\n'
+            '            expandPhoto = arguments.getBoolean("expandPhoto", false);',
             1,
         )
+        text = text.replace(
+            '            if (expandAvatar()) {\n'
+            '                return;\n'
+            '            }\n'
+            '            openAvatar();',
+            '            if (org.telegram.owpengram.DamonProfileConfig.getAvatarCornersMode() != 0 && expandAvatar()) {\n'
+            '                return;\n'
+            '            }\n'
+            '            openAvatar();',
+            1,
+        )
+        old_small_radius = (
+            '        if (chatId != 0) {\n'
+            '            TLRPC.Chat chatLocal = getMessagesController().getChat(chatId);\n'
+            '            if (ChatObject.isForum(chatLocal)) {\n'
+            '                return dp(needInsetForStories() ? 24 : 38);\n'
+            '            }\n'
+            '        }\n'
+            '        return dp(50);'
+        )
+        new_small_radius = (
+            '        if (org.telegram.owpengram.DamonProfileConfig.getAvatarCornersMode() == 0) {\n'
+            '            return dp(50);\n'
+            '        }\n'
+            '        if (chatId != 0) {\n'
+            '            TLRPC.Chat chatLocal = getMessagesController().getChat(chatId);\n'
+            '            if (ChatObject.isForum(chatLocal)) {\n'
+            '                return dp(needInsetForStories() ? 24 : 38);\n'
+            '            }\n'
+            '        }\n'
+            '        return dp(org.telegram.owpengram.DamonProfileConfig.getAvatarRadiusDp(50));'
+        )
+        if old_small_radius in text:
+            text = text.replace(old_small_radius, new_small_radius, 1)
+        else:
+            text = text.replace(
+                '        return dp(50);',
+                '        return dp(org.telegram.owpengram.DamonProfileConfig.getAvatarRadiusDp(50));',
+                1,
+            )
         old_avatar_restore = (
             '            if (shouldDrawBlur) {\n'
             '                canvas.translate(inset, inset + thisHeight);\n'
@@ -1292,17 +1452,23 @@ def install_damon_profile_settings(root: Path) -> None:
             '                blurView.draw(canvas, this, thisWidth - inset * 2f, thisHeight - inset * 2f, true, fraction, alpha);\n'
             '            }\n\n'
             '            canvas.restore();\n'
-            '            if (r >= AndroidUtilities.dp(36) && blurSizeFraction < 0.15f && !hasStories && org.telegram.messenger.SharedConfig.profileNewDesign) {\n'
+            '            if (r >= AndroidUtilities.dp(36) && blurSizeFraction < 0.15f && !hasStories && org.telegram.owpengram.DamonProfileConfig.getAvatarCornersMode() == 0) {\n'
             '                if (damonRingPaint == null) {\n'
             '                    damonRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);\n'
             '                    damonRingPaint.setStyle(Paint.Style.STROKE);\n'
-            '                    damonRingPaint.setStrokeWidth(AndroidUtilities.dpf2(1.5f));\n'
             '                }\n'
-            '                damonRingPaint.setColor(0x55FFFFFF);\n'
-            '                damonRingPaint.setAlpha((int) (90 * (1f - blurSizeFraction / 0.15f)));\n'
-            '                float ringInset = AndroidUtilities.dpf2(0.8f);\n'
-            '                AndroidUtilities.rectTmp.set(ringInset, ringInset, getMeasuredWidth() - ringInset, getMeasuredHeight() - ringInset);\n'
-            '                canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, damonRingPaint);\n'
+            '                float fade = 1f - blurSizeFraction / 0.15f;\n'
+            '                float cx = getMeasuredWidth() / 2f;\n'
+            '                float cy = getMeasuredHeight() / 2f;\n'
+            '                float rad = Math.min(cx, cy) - AndroidUtilities.dpf2(1.1f);\n'
+            '                damonRingPaint.setStrokeWidth(AndroidUtilities.dpf2(2.0f));\n'
+            '                damonRingPaint.setColor(0xFFDC2626);\n'
+            '                damonRingPaint.setAlpha((int) (205 * fade));\n'
+            '                canvas.drawCircle(cx, cy, rad, damonRingPaint);\n'
+            '                damonRingPaint.setStrokeWidth(AndroidUtilities.dpf2(0.8f));\n'
+            '                damonRingPaint.setColor(0xFFFFFFFF);\n'
+            '                damonRingPaint.setAlpha((int) (75 * fade));\n'
+            '                canvas.drawCircle(cx, cy, rad - AndroidUtilities.dpf2(1.4f), damonRingPaint);\n'
             '            }'
         )
         if old_avatar_restore in text:
@@ -1329,6 +1495,15 @@ def install_damon_profile_settings(root: Path) -> None:
 
         pa.write_text(text, encoding="utf-8")
         print("[OK] ProfileActivity.java hooked with exteraGram profile settings + circular avatar ring + 3D orbit + TVD tag")
+
+    # Enforce true circular avatars in chat list (DialogCell.java)
+    dc = root / "TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java"
+    if dc.is_file():
+        dtext = dc.read_text(encoding="utf-8")
+        if "avatarImage.setRoundRadius(dp(26));" in dtext:
+            dtext = dtext.replace("avatarImage.setRoundRadius(dp(26));", "avatarImage.setRoundRadius(dp(28));")
+            dc.write_text(dtext, encoding="utf-8")
+            print("[OK] DialogCell.java avatars set to true circle dp(28)")
 
     # Hook SharedMediaLayout default profile tab setting so it actually applies
     sml = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java"
@@ -1384,6 +1559,9 @@ def install_damon_profile_settings(root: Path) -> None:
             '                break;\n'
             '            case 903:\n'
             '                org.telegram.owpengram.DamonProfileConfig.setVampireLanguageEnabled(!org.telegram.owpengram.DamonProfileConfig.isVampireLanguageEnabled());\n'
+            '                if (getParentActivity() != null) {\n'
+            '                    android.widget.Toast.makeText(getParentActivity(), org.telegram.owpengram.DamonProfileConfig.isVampireLanguageEnabled() ? "🧛 Вампирский язык: Вкл (Мистик-Фоллс)" : "Вампирский язык: Выкл", android.widget.Toast.LENGTH_SHORT).show();\n'
+            '                }\n'
             '                if (listView != null && listView.adapter != null) listView.adapter.update(true);\n'
             '                break;\n'
             '            case 904:\n'
@@ -1413,7 +1591,7 @@ def install_damon_profile_settings(root: Path) -> None:
         new_brand = (
             '        final String brand = OwpengramServers.brandNameForAccount(UserConfig.selectedAccount);\n'
             '        String out = brand == null ? value : OwpengramServers.brandAppText(brand, key, res, value, owpengramPaidProductLabelsToBrand());\n'
-            '        return org.telegram.owpengram.DamonProfileConfig.applyVampireLanguage(key, out);'
+            '        return org.telegram.owpengram.DamonProfileConfig.applyVampireLanguage(key, res, out);'
         )
         if old_brand in ltext and "applyVampireLanguage" not in ltext:
             ltext = ltext.replace(old_brand, new_brand, 1)
